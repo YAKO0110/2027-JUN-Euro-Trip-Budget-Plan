@@ -1,0 +1,2967 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 歐洲 16 天團體住宿與交通預算試算表（多人同步版）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'system-ui', 'sans-serif'],
+            serif: ['Noto Serif TC', 'Georgia', 'serif']
+          },
+          colors: {
+            ivory: '#FAF8F5',
+            terracotta: {
+              50: '#FDF4F0',
+              100: '#FAE4DA',
+              600: '#C25934',
+              700: '#A34625'
+            },
+            navy: {
+              800: '#1E3A5F',
+              900: '#142942'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #1E293B;
+    }
+    @media print {
+      body {
+        background-color: #FFFFFF !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #print-only-container {
+        display: block !important;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+    }
+    #print-only-container {
+      display: none;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Toast 通知訊息 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[100] hidden items-center gap-2 bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-xl no-print transition-all">
+    <span id="toast-message"></span>
+  </div>
+
+  <!-- 頂部導覽與快速套用列 -->
+  <header class="bg-white/95 backdrop-blur border-b border-stone-200 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-navy-800 text-white">2027/6/11 – 6/26</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-terracotta-50 text-terracotta-700 border border-terracotta-100">6 人同行 · 14 晚地面住宿</span>
+            <span id="header-sync-pill" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center gap-1.5">
+              <span id="header-sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span id="header-sync-text">初始化同步中...</span>
+            </span>
+          </div>
+          <h1 class="font-serif text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+            歐洲 16 天團體住宿挑選與交通預算試算表
+          </h1>
+          <p class="text-xs sm:text-sm text-stone-500 mt-0.5">
+            東京羽田・哥本哈根・巴里・馬泰拉・莫諾波利・瓦萊塔・拿坡里・蘇連多・米蘭
+          </p>
+        </div>
+
+        <!-- 快速操作按鈕群 -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-preset-value" onclick="applyPreset('value')"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all cursor-pointer">
+            高 CP 值務實組合
+          </button>
+          <button type="button" id="btn-preset-comfort" onclick="applyPreset('comfort')"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all cursor-pointer">
+            交通零距離＋舒適升級
+          </button>
+          <button type="button" onclick="resetTransportItems()"
+            class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-stone-600 hover:text-slate-900 hover:bg-stone-100 border border-stone-200 transition-all cursor-pointer"
+            title="將所有交通費用恢復為初始預估值">
+            重置交通預估
+          </button>
+          <button type="button" onclick="openAttachmentGuideModal()"
+            class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 border border-sky-200 transition-all cursor-pointer">
+            📎 附件與備份
+          </button>
+          <button type="button" onclick="openExchangeRateModal()"
+            class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-amber-800 hover:text-amber-950 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-all cursor-pointer">
+            💱 匯率設定
+          </button>
+        </div>
+      </div>
+
+      <!-- 方案一：雲端多人同步控制列 -->
+      <div class="mt-3 pt-3 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1.5 bg-stone-50 border border-stone-200 rounded-xl px-2.5 py-1">
+            <span class="text-stone-500 font-semibold">🔑 團隊代碼：</span>
+            <input type="text" id="sync-room-input" value="EUROPE2027-6P" maxlength="32"
+              class="w-32 sm:w-36 bg-transparent font-bold text-slate-800 focus:outline-none uppercase"
+              placeholder="輸入團隊代碼" />
+            <button type="button" onclick="switchSyncRoom()"
+              class="px-2 py-0.5 rounded-lg bg-navy-800 hover:bg-navy-900 text-white font-semibold cursor-pointer">
+              切換
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1.5 bg-stone-50 border border-stone-200 rounded-xl px-2.5 py-1">
+            <span class="text-stone-500 font-semibold">👤 我的暱稱：</span>
+            <input type="text" id="sync-nickname-input" maxlength="16" onchange="saveNickname(this.value)"
+              class="w-20 sm:w-24 bg-transparent font-bold text-slate-800 focus:outline-none"
+              placeholder="例如：主揪" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="sync-last-activity" class="text-stone-500 hidden sm:inline">尚無雲端異動紀錄</span>
+          <button type="button" onclick="manualCloudPull()"
+            class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-stone-50 text-slate-700 border border-stone-200 font-semibold cursor-pointer"
+            title="立即從雲端拉取最新進度">
+            🔄 立即同步
+          </button>
+          <button type="button" onclick="openSyncModal()"
+            class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-xs cursor-pointer">
+            ☁️ 同步設定 / 分享碼
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主要內容區 -->
+  <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8 flex-1 no-print">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- 左欄：住宿挑選卡片 + 交通費用預估管理 -->
+      <div class="lg:col-span-8 space-y-6">
+
+        <!-- 住宿挑選區塊 -->
+        <section aria-label="各站住宿選擇">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="font-serif text-lg sm:text-xl font-bold text-slate-900">一、各站住宿挑選（共 9 站 / 14 晚）</h2>
+              <p class="text-xs text-stone-500">點選卡片即可切換並自動同步，支援 Google Maps 定位、任意幣別報價、貼上雲端單據網址與本機檔案上傳。</p>
+            </div>
+            <button type="button" onclick="clearAllSelections()"
+              class="text-xs font-medium text-stone-500 hover:text-rose-600 underline cursor-pointer">
+              清除住宿選擇
+            </button>
+          </div>
+          <div id="stages-container" class="space-y-5"></div>
+        </section>
+
+        <!-- 交通與航班費用預估區塊 -->
+        <section aria-label="交通與航班費用預估" class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 bg-navy-900 text-white flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Flights &amp; Ground Transport</span>
+              <h2 class="font-serif text-lg font-bold mt-0.5">二、16 天交通與航班費用預估（6 人合計）</h2>
+            </div>
+            <button type="button" onclick="openTransportModal()"
+              class="px-3.5 py-2 rounded-xl bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer">
+              ＋ 新增交通 / 航班項目
+            </button>
+          </div>
+
+          <div class="p-4 bg-stone-50 border-b border-stone-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="text-stone-600">💡 可直接在右側切換 <strong class="text-slate-800">幣別與金額</strong>（系統統一換算台幣），或點擊鉛筆圖示編輯航班資訊與貼上 Google Drive 憑證連結。</span>
+            <div class="font-bold text-slate-900 bg-white px-3 py-1.5 rounded-lg border border-stone-200">
+              6 人交通小計：<span id="transport-section-subtotal" class="text-terracotta-700">NT$0</span>
+            </div>
+          </div>
+
+          <div id="transport-list" class="divide-y divide-stone-100"></div>
+        </section>
+
+        <!-- 16 天逐日住宿與交通對照總表 -->
+        <section aria-label="16 天逐日對照總表" class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-stone-200 flex flex-wrap items-center justify-between gap-3 bg-stone-50/70">
+            <div>
+              <h2 class="font-serif text-lg font-bold text-slate-900">三、16 天逐日住宿與交通對照總表</h2>
+              <p class="text-xs text-stone-500">隨上方選擇即時更新，涵蓋 D1 (6/11) 至 D16 (6/26) 完整行程。</p>
+            </div>
+            <button type="button" onclick="openPrintPreview()"
+              class="px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs font-semibold transition-colors cursor-pointer">
+              🖨️ 預覽列印 / 存成 PDF
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-stone-100/80 text-stone-600 border-b border-stone-200">
+                  <th class="py-2.5 px-3 font-bold whitespace-nowrap">天數 / 日期</th>
+                  <th class="py-2.5 px-3 font-bold whitespace-nowrap">住宿城市</th>
+                  <th class="py-2.5 px-3 font-bold">已選飯店 / 公寓與交通位置</th>
+                  <th class="py-2.5 px-3 font-bold whitespace-nowrap">6 人房型</th>
+                  <th class="py-2.5 px-3 font-bold text-right whitespace-nowrap">單晚預估 (6人)</th>
+                </tr>
+              </thead>
+              <tbody id="schedule-table-body" class="divide-y divide-stone-100"></tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- 右欄：即時預算試算看板（Sticky） -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-36 space-y-4">
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 bg-slate-900 text-white">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-amber-300 uppercase tracking-wider">Live Budget Dashboard</span>
+              <span id="selection-progress-badge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-stone-200">0 / 9 站已選</span>
+            </div>
+            <h2 class="font-serif text-lg font-bold mt-1">即時預算總覽（6 人）</h2>
+          </div>
+
+          <div class="p-5 space-y-4">
+            <!-- 住宿統計 -->
+            <div class="p-3.5 rounded-xl bg-ivory border border-stone-200/80 space-y-1.5">
+              <div class="flex items-center justify-between text-xs text-stone-500 font-medium">
+                <span>14 晚地面住宿（全團 6 人）</span>
+                <span class="text-terracotta-700 font-semibold">均價估算</span>
+              </div>
+              <div id="summary-hotel-range" class="text-lg font-bold text-slate-900">NT$0</div>
+              <div class="flex items-center justify-between text-xs text-stone-600 pt-1 border-t border-stone-200/60">
+                <span>平均每人 14 晚：</span>
+                <span id="summary-hotel-per-person" class="font-bold text-slate-800">NT$0</span>
+              </div>
+              <div class="flex items-center justify-between text-xs text-stone-500">
+                <span>平均每人每晚：</span>
+                <span id="summary-hotel-per-night">NT$0</span>
+              </div>
+            </div>
+
+            <!-- 交通統計 -->
+            <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200/80 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-stone-600 font-medium">16 天機票＋交通（全團 6 人）</span>
+                <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer select-none">
+                  <input type="checkbox" id="toggle-include-transport" checked onchange="renderSummaryAndSchedule()" class="rounded accent-terracotta-600 cursor-pointer" />
+                  <span>計入總額</span>
+                </label>
+              </div>
+              <div id="summary-transport-total" class="text-lg font-bold text-slate-900">NT$0</div>
+              <div class="flex items-center justify-between text-xs text-stone-600 pt-1 border-t border-stone-200/60">
+                <span>平均每人交通費：</span>
+                <span id="summary-transport-per-person" class="font-bold text-slate-800">NT$0</span>
+              </div>
+            </div>
+
+            <!-- 總旅費加總 -->
+            <div class="p-4 rounded-xl bg-navy-900 text-white space-y-1.5">
+              <div class="text-xs text-amber-300 font-semibold" id="grand-total-label">住宿＋交通預估總計（6 人）</div>
+              <div id="summary-grand-total" class="text-xl sm:text-2xl font-bold tracking-tight">NT$0</div>
+              <div class="flex items-center justify-between text-xs text-stone-300 pt-1.5 border-t border-white/15">
+                <span>平均每人總計：</span>
+                <span id="summary-grand-per-person" class="text-sm font-bold text-white">NT$0</span>
+              </div>
+            </div>
+
+            <!-- 動作按鈕 -->
+            <div class="space-y-2.5 pt-1">
+              <button type="button" onclick="copySummaryToClipboard()"
+                class="w-full py-2.5 px-4 rounded-xl bg-terracotta-600 hover:bg-terracotta-700 text-white text-sm font-semibold shadow-sm transition-colors cursor-pointer">
+                📋 複製 LINE / Markdown 完整清單
+              </button>
+              <button type="button" onclick="openPrintPreview()"
+                class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-stone-50 text-slate-800 border border-stone-300 text-sm font-semibold transition-colors cursor-pointer">
+                🖨️ 預覽列印 / 存成 A4 PDF
+              </button>
+            </div>
+
+            <p class="text-[11px] text-stone-400 leading-relaxed">
+              * 價格為 2027 年 6 月旺季預估台幣含稅區間（6 人基準）。所有外幣輸入皆會依上方「💱 匯率設定」自動統一換算為台幣。
+            </p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- 專屬列印容器（僅於列印時顯示） -->
+  <div id="print-only-container" class="p-2 text-slate-900"></div>
+
+  <!-- Modal 0：雲端同步中心與跨裝置分享碼 -->
+  <div id="sync-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl border border-stone-200 shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 bg-emerald-900 text-white flex items-center justify-between shrink-0">
+        <div>
+          <span class="text-xs font-bold text-emerald-300 uppercase tracking-wider">Multi-Device Cloud Sync</span>
+          <h3 class="font-serif text-lg font-bold mt-0.5">☁️ 雲端多人同步中心與分享碼</h3>
+        </div>
+        <button type="button" onclick="closeSyncModal()" class="text-emerald-200 hover:text-white p-1 rounded-lg hover:bg-emerald-800 cursor-pointer">✕</button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-5 text-sm text-slate-700">
+        <div id="sync-status-card" class="p-4 rounded-xl border border-stone-200 bg-stone-50 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-900">目前同步模式：</span>
+            <span id="sync-modal-mode-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-stone-200 text-slate-800">偵測中</span>
+          </div>
+          <p id="sync-modal-mode-desc" class="text-xs text-stone-600 leading-relaxed"></p>
+          <div id="sync-modal-last-log" class="text-xs font-medium text-emerald-700 pt-1"></div>
+        </div>
+
+        <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/50 space-y-3">
+          <div>
+            <h4 class="font-bold text-slate-900">⚡ 快速同步碼（直接貼到 LINE 群組，旅伴一鍵同步）</h4>
+            <p class="text-xs text-stone-600 mt-0.5">
+              包含所有 9 站住宿選擇、自訂飯店、多幣別匯率、16 天交通費用與 Google Drive 單據網址。即使下載成離線網頁，也能靠同步碼秒速跨手機／電腦同步！
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="copyQuickSyncCode()"
+              class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
+              📋 產生並複製「目前進度同步碼」
+            </button>
+          </div>
+          <div class="pt-2 border-t border-emerald-200/70 space-y-2">
+            <label class="block text-xs font-bold text-slate-700">收到旅伴的同步碼？貼在下方立即套用：</label>
+            <div class="flex gap-2">
+              <input type="text" id="import-sync-code-input" placeholder="貼上 E2027-... 開頭的同步碼"
+                class="flex-1 px-3 py-1.5 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-emerald-600" />
+              <button type="button" onclick="applyQuickSyncCode()"
+                class="px-4 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer shrink-0">
+                套用同步碼
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl border border-stone-200 bg-white space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-slate-900">🔌 進階：自訂 Google Apps Script 雲端同步網址（選填）</h4>
+            <span class="text-[11px] text-stone-400">未來升級方案二用</span>
+          </div>
+          <p class="text-xs text-stone-500">
+            若日後您想改連自己的 Google 試算表同步 API，只需將部署後的 <code class="bg-stone-100 px-1 rounded">https://script.google.com/macros/s/.../exec</code> 網址貼在這裡並儲存即可自動切換。
+          </p>
+          <div class="flex gap-2">
+            <input type="url" id="custom-gas-url-input" placeholder="https://script.google.com/macros/s/.../exec"
+              class="flex-1 px-3 py-1.5 text-xs rounded-xl border border-stone-300 focus:outline-none focus:border-terracotta-600" />
+            <button type="button" onclick="saveCustomGasUrl()"
+              class="px-3.5 py-1.5 rounded-xl bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-semibold cursor-pointer shrink-0">
+              儲存連線
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="px-6 py-3.5 bg-stone-50 border-t border-stone-200 flex justify-end shrink-0">
+        <button type="button" onclick="closeSyncModal()"
+          class="px-5 py-2 rounded-xl text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white cursor-pointer">
+          完成
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 1：新增自訂飯店 / 公寓 -->
+  <div id="custom-hotel-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl border border-stone-200 shadow-xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <div>
+          <span class="text-xs font-bold text-amber-300 uppercase tracking-wider">Add Custom Stay</span>
+          <h3 id="custom-modal-title" class="font-serif text-lg font-bold mt-0.5">新增自訂飯店 / 公寓</h3>
+        </div>
+        <button type="button" onclick="closeCustomHotelModal()" class="text-stone-300 hover:text-white p-1 rounded-lg hover:bg-slate-800 cursor-pointer">✕</button>
+      </div>
+      <form id="custom-hotel-form" onsubmit="submitCustomHotel(event)" class="p-6 overflow-y-auto space-y-4">
+        <input type="hidden" id="custom-stage-id" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">飯店 / 公寓名稱 <span class="text-rose-500">*</span></label>
+          <input type="text" id="custom-name" required placeholder="例如：Starhotels Echo 或 AirBnB 海景三房公寓"
+            class="w-full px-3.5 py-2 text-sm rounded-xl border border-stone-300 focus:outline-none focus:border-terracotta-600" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">住宿類型標籤</label>
+            <input type="text" id="custom-tag" placeholder="例如：四星飯店、包棟公寓"
+              class="w-full px-3.5 py-2 text-sm rounded-xl border border-stone-300 focus:outline-none focus:border-terracotta-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">6 人房型配置 <span class="text-rose-500">*</span></label>
+            <input type="text" id="custom-room" required placeholder="例如：雙人房 × 3 間"
+              class="w-full px-3.5 py-2 text-sm rounded-xl border border-stone-300 focus:outline-none focus:border-terracotta-600" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">相對於車站 / 機場交通位置 <span class="text-rose-500">*</span></label>
+          <input type="text" id="custom-transit" required placeholder="例如：距中央車站步行 3 分鐘、有電梯"
+            class="w-full px-3.5 py-2 text-sm rounded-xl border border-stone-300 focus:outline-none focus:border-terracotta-600" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">輸入幣別</label>
+            <select id="custom-currency" onchange="updateCustomHotelPreview()"
+              class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-terracotta-600">
+              <option value="TWD">TWD 台幣 (NT$)</option>
+              <option value="EUR">EUR 歐元 (€)</option>
+              <option value="JPY">JPY 日圓 (¥)</option>
+              <option value="DKK">DKK 丹麥克朗</option>
+              <option value="USD">USD 美元 (US$)</option>
+              <option value="GBP">GBP 英鎊 (£)</option>
+              <option value="CHF">CHF 瑞士法郎</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">6 人每晚最低 <span class="text-rose-500">*</span></label>
+            <input type="number" id="custom-min" required min="0" step="any" placeholder="例如 350" oninput="updateCustomHotelPreview()"
+              class="w-full px-3.5 py-2 text-sm rounded-xl border border-stone-300 focus:outline-none focus:border-terracotta-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">6 人每晚最高</label>
+            <input type="number" id="custom-max" min="0" step="any" placeholder="留空同最低" oninput="updateCustomHotelPreview()"
+              class="w-full px-3.5 py-2 text-sm rounded-xl border border-stone-300 focus:outline-none focus:border-terracotta-600" />
+          </div>
+        </div>
+        <div id="custom-hotel-twd-preview" class="hidden text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2"></div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Google Maps 連結（選填）</label>
+          <input type="url" id="custom-map-url" placeholder="留空將自動依飯店名稱與城市產生 Google Maps 搜尋連結"
+            class="w-full px-3.5 py-2 text-sm rounded-xl border border-stone-300 focus:outline-none focus:border-terracotta-600" />
+        </div>
+        <div class="bg-emerald-50/60 p-3.5 rounded-xl border border-emerald-200 space-y-2">
+          <label class="block text-xs font-bold text-emerald-900">🔗 雲端單據網址（推薦！會隨多人同步共享）</label>
+          <input type="url" id="custom-hotel-cloud-url" placeholder="貼上 Google Drive 訂房確認單或 Booking 連結"
+            class="w-full px-3 py-1.5 text-xs rounded-lg border border-stone-300 bg-white focus:outline-none focus:border-emerald-600" />
+        </div>
+        <div class="bg-stone-50 p-3.5 rounded-xl border border-stone-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-bold text-slate-700">📎 本機單據 / 截圖（僅存本裝置，選填）</label>
+            <button type="button" onclick="openAttachmentGuideModal()" class="text-[11px] text-sky-700 hover:underline font-medium cursor-pointer">查看說明</button>
+          </div>
+          <input type="file" id="custom-hotel-file" accept=".pdf,.png,.jpg,.jpeg,.webp"
+            class="block w-full text-xs text-stone-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-terracotta-50 file:text-terracotta-700 cursor-pointer" />
+          <input type="text" id="custom-hotel-attach-note" placeholder="附件備註（例如：Booking 編號、免費取消期限）"
+            class="w-full px-3 py-1.5 text-xs rounded-lg border border-stone-300 bg-white focus:outline-none focus:border-terracotta-600" />
+        </div>
+        <div class="pt-3 flex justify-end gap-2 border-t border-stone-100">
+          <button type="button" onclick="closeCustomHotelModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 cursor-pointer">取消</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-terracotta-600 hover:bg-terracotta-700 text-white cursor-pointer">新增並選取</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2：新增 / 編輯交通與航班項目 -->
+  <div id="transport-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl border border-stone-200 shadow-xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 bg-navy-900 text-white flex items-center justify-between shrink-0">
+        <div>
+          <span class="text-xs font-bold text-amber-300 uppercase tracking-wider">Transport &amp; Flights</span>
+          <h3 id="transport-modal-title" class="font-serif text-lg font-bold mt-0.5">新增交通 / 航班項目</h3>
+        </div>
+        <button type="button" onclick="closeTransportModal()" class="text-stone-300 hover:text-white p-1 rounded-lg hover:bg-slate-800 cursor-pointer">✕</button>
+      </div>
+      <form id="transport-form" onsubmit="submitTransportForm(event)" class="p-6 overflow-y-auto space-y-4">
+        <input type="hidden" id="transport-edit-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">日期 / 天數 <span class="text-rose-500">*</span></label>
+            <input type="text" id="transport-date" required placeholder="例如：D6 · 6/16 (三)"
+              class="w-full px-3.5 py-2 text-sm rounded-xl border border-stone-300 focus:outline-none focus:border-terracotta-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">交通工具 <span class="text-rose-500">*</span></label>
+            <select id="transport-mode" class="w-full px-3.5 py-2 text-sm rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-terracotta-600">
+              <option value="✈️ 飛機">✈️ 飛機</option>
+              <option value="🚄 高鐵 / 火車">🚄 高鐵 / 火車</option>
+              <option value="🚗 私人包車">🚗 私人包車</option>
+              <option value="🚌 巴士">🚌 巴士</option>
+              <option value="⛴️ 渡輪 / 快艇">⛴️ 渡輪 / 快艇</option>
+              <option value="🚕 計程車 / 接駁">🚕 計程車 / 接駁</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">路線 / 項目名稱 <span class="text-rose-500">*</span></label>
+          <input type="text" id="transport-route" required placeholder="例如：莫諾波利 → 波利尼亞諾 → 蘑菇村"
+            class="w-full px-3.5 py-2 text-sm rounded-xl border border-stone-300 focus:outline-none focus:border-terracotta-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">航班編號 / 車次與行李說明 <span class="text-rose-500">*</span></label>
+          <textarea id="transport-flight-info" required rows="2" placeholder="例如：8–9 人座小巴包車一日遊（含司機、油資與過路費）"
+            class="w-full px-3.5 py-2 text-sm rounded-xl border border-stone-300 focus:outline-none focus:border-terracotta-600"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">幣別</label>
+            <select id="transport-currency" onchange="updateTransportModalPreview()"
+              class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-terracotta-600">
+              <option value="TWD">TWD 台幣 (NT$)</option>
+              <option value="EUR">EUR 歐元 (€)</option>
+              <option value="JPY">JPY 日圓 (¥)</option>
+              <option value="DKK">DKK 丹麥克朗</option>
+              <option value="USD">USD 美元 (US$)</option>
+              <option value="GBP">GBP 英鎊 (£)</option>
+              <option value="CHF">CHF 瑞士法郎</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">6 人全團費用 <span class="text-rose-500">*</span></label>
+            <input type="number" id="transport-cost" required min="0" step="any" placeholder="例如 550" oninput="updateTransportModalPreview()"
+              class="w-full px-3.5 py-2 text-sm rounded-xl border border-stone-300 focus:outline-none focus:border-terracotta-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">訂票狀態 / 備註</label>
+            <input type="text" id="transport-note" placeholder="例如：已開票、待比價"
+              class="w-full px-3.5 py-2 text-sm rounded-xl border border-stone-300 focus:outline-none focus:border-terracotta-600" />
+          </div>
+        </div>
+        <div id="transport-twd-preview" class="hidden text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2"></div>
+        <div class="bg-emerald-50/60 p-3.5 rounded-xl border border-emerald-200 space-y-2">
+          <label class="block text-xs font-bold text-emerald-900">🔗 雲端憑證連結（推薦！6 人同步都打得開）</label>
+          <input type="url" id="transport-cloud-url" placeholder="貼上 Google Drive 電子機票 PDF 或車行報價單連結"
+            class="w-full px-3 py-1.5 text-xs rounded-lg border border-stone-300 bg-white focus:outline-none focus:border-emerald-600" />
+        </div>
+        <div class="bg-stone-50 p-3.5 rounded-xl border border-stone-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-bold text-slate-700">📎 本機憑證附件（僅存本裝置，選填）</label>
+            <button type="button" onclick="openAttachmentGuideModal()" class="text-[11px] text-sky-700 hover:underline font-medium cursor-pointer">查看說明</button>
+          </div>
+          <div id="transport-existing-attachment" class="hidden items-center justify-between text-xs bg-white px-3 py-1.5 rounded-lg border border-stone-200">
+            <span id="transport-existing-filename" class="font-medium text-slate-700 truncate"></span>
+            <button type="button" onclick="clearTransportExistingAttachment()" class="text-rose-600 hover:underline ml-2 shrink-0 cursor-pointer">移除現有附件</button>
+          </div>
+          <input type="file" id="transport-file" accept=".pdf,.png,.jpg,.jpeg,.webp"
+            class="block w-full text-xs text-stone-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-terracotta-50 file:text-terracotta-700 cursor-pointer" />
+          <input type="text" id="transport-attach-note" placeholder="附件備註說明（例如：長榮電子機票、車行報價單）"
+            class="w-full px-3 py-1.5 text-xs rounded-lg border border-stone-300 bg-white focus:outline-none focus:border-terracotta-600" />
+        </div>
+        <div class="pt-3 flex justify-end gap-2 border-t border-stone-100">
+          <button type="button" onclick="closeTransportModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 cursor-pointer">取消</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-terracotta-600 hover:bg-terracotta-700 text-white cursor-pointer">儲存並同步</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3：A4 預覽列印視窗 -->
+  <div id="print-preview-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl border border-stone-200 shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div>
+          <span class="text-xs font-bold text-amber-300 uppercase tracking-wider">A4 Print Preview</span>
+          <h3 class="font-serif text-lg font-bold">16 天住宿與交通預算總表（預覽列印）</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="triggerActualPrint()"
+            class="px-4 py-2 rounded-xl bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs sm:text-sm font-semibold cursor-pointer">
+            🖨️ 確認列印 / 另存 PDF
+          </button>
+          <button type="button" onclick="closePrintPreview()"
+            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-stone-200 text-xs sm:text-sm font-medium cursor-pointer">
+            關閉
+          </button>
+        </div>
+      </div>
+      <div id="print-preview-content" class="p-6 overflow-y-auto bg-stone-100 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Modal 4：附件上傳與資料備份說明 -->
+  <div id="attachment-guide-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl border border-stone-200 shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <div>
+          <span class="text-xs font-bold text-amber-300 uppercase tracking-wider">Attachment &amp; Backup Guide</span>
+          <h3 class="font-serif text-lg font-bold mt-0.5">📎 單據管理與完整資料備份說明</h3>
+        </div>
+        <button type="button" onclick="closeAttachmentGuideModal()" class="text-stone-300 hover:text-white p-1 rounded-lg hover:bg-slate-800 cursor-pointer">✕</button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-4 text-sm text-slate-700 leading-relaxed">
+        <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-200 space-y-1.5">
+          <h4 class="font-bold text-emerald-950">☁️ 多人同步推薦：貼上 Google Drive 單據連結</h4>
+          <p class="text-xs sm:text-sm text-emerald-900/80">
+            建議將 6 人的機票 PDF 與訂房確認單放進共用的 Google Drive 資料夾，再於各飯店卡片點擊 <strong>「🔗 雲端單據」</strong> 或於交通項目貼上連結，所有旅伴都能秒開，完全不佔同步容量！
+          </p>
+        </div>
+        <div class="bg-ivory p-4 rounded-xl border border-stone-200 space-y-1.5">
+          <h4 class="font-bold text-slate-900">📎 本機檔案上傳（限 1.8 MB 內）</h4>
+          <p class="text-xs sm:text-sm text-stone-600">
+            若直接上傳 PDF 或截圖，檔案會儲存在目前瀏覽器的本機空間（不會同步至雲端以免超過容量上限），可透過下方 JSON 備份檔一併保存。
+          </p>
+        </div>
+        <div class="bg-sky-50 p-4 rounded-xl border border-sky-200 space-y-3">
+          <h4 class="font-bold text-slate-900">💾 完整 JSON 備份與還原</h4>
+          <div class="flex flex-wrap gap-2.5">
+            <button type="button" onclick="exportFullBackupJSON()"
+              class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+              ⬇️ 匯出完整預算與附件備份檔 (.json)
+            </button>
+            <label class="px-4 py-2 rounded-xl bg-white hover:bg-stone-50 text-slate-800 border border-stone-300 text-xs font-semibold cursor-pointer">
+              ⬆️ 匯入備份檔還原資料
+              <input type="file" accept=".json" onchange="importFullBackupJSON(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="px-6 py-3.5 bg-stone-50 border-t border-stone-200 flex justify-end shrink-0">
+        <button type="button" onclick="closeAttachmentGuideModal()"
+          class="px-5 py-2 rounded-xl text-sm font-semibold bg-terracotta-600 hover:bg-terracotta-700 text-white cursor-pointer">
+          我瞭解了
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 5：附件預覽視窗 -->
+  <div id="attachment-viewer-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl border border-stone-200 shadow-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <div id="viewer-file-name" class="font-bold text-sm truncate">附件預覽</div>
+          <div id="viewer-file-note" class="text-xs text-stone-300 truncate mt-0.5"></div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="viewer-download-btn" href="#" download="attachment"
+            class="px-3 py-1.5 rounded-lg bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-semibold">
+            下載檔案
+          </a>
+          <button type="button" onclick="closeAttachmentViewer()" class="text-stone-300 hover:text-white p-1 rounded-lg hover:bg-slate-800 cursor-pointer">✕</button>
+        </div>
+      </div>
+      <div id="viewer-content-area" class="p-4 bg-stone-100 flex-1 overflow-auto flex items-center justify-center min-h-[320px]"></div>
+    </div>
+  </div>
+
+  <!-- Modal 6：設定飯店雲端單據網址 -->
+  <div id="hotel-cloud-link-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl border border-stone-200 shadow-xl max-w-md w-full overflow-hidden">
+      <div class="px-5 py-3.5 bg-emerald-900 text-white flex items-center justify-between">
+        <h3 id="hotel-cloud-modal-title" class="font-serif text-base font-bold">🔗 設定飯店雲端單據連結</h3>
+        <button type="button" onclick="closeHotelCloudLinkModal()" class="text-emerald-200 hover:text-white cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="submitHotelCloudLink(event)" class="p-5 space-y-3">
+        <input type="hidden" id="hotel-cloud-code" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Google Drive / 訂房單網址（留空即移除）</label>
+          <input type="url" id="hotel-cloud-url-input" placeholder="https://drive.google.com/file/d/..."
+            class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300 focus:outline-none focus:border-emerald-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">簡短備註（選填）</label>
+          <input type="text" id="hotel-cloud-note-input" placeholder="例如：Booking 3間免費取消、訂金已付"
+            class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300 focus:outline-none focus:border-emerald-600" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeHotelCloudLinkModal()" class="px-4 py-1.5 rounded-xl text-xs font-medium text-stone-600 hover:bg-stone-100 cursor-pointer">取消</button>
+          <button type="submit" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">儲存並同步</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 7：多幣別匯率設定 -->
+  <div id="exchange-rate-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl border border-stone-200 shadow-xl max-w-md w-full overflow-hidden">
+      <div class="px-5 py-3.5 bg-amber-900 text-white flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold text-amber-300 uppercase tracking-wider">Currency Exchange Rates</span>
+          <h3 class="font-serif text-base font-bold">💱 匯率設定（統一換算台幣 TWD）</h3>
+        </div>
+        <button type="button" onclick="closeExchangeRateModal()" class="text-amber-200 hover:text-white cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="submitExchangeRates(event)" class="p-5 space-y-3">
+        <p class="text-xs text-stone-600 leading-relaxed">
+          所有以「外幣」輸入的住宿與交通預算，都會依下方匯率即時換算成台幣（NT$）並加總。修改後會同步給全團成員。
+        </p>
+        <div id="exchange-rate-inputs" class="space-y-2.5"></div>
+        <div class="pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
+          <button type="button" onclick="resetDefaultExchangeRates()" class="text-xs font-semibold text-stone-500 hover:text-slate-900 underline cursor-pointer">
+            恢復預設匯率
+          </button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeExchangeRateModal()" class="px-4 py-1.5 rounded-xl text-xs font-medium text-stone-600 hover:bg-stone-100 cursor-pointer">取消</button>
+            <button type="submit" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-amber-700 hover:bg-amber-800 text-white cursor-pointer">儲存並重新換算</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 8：編輯任意飯店價格（支援多幣別） -->
+  <div id="hotel-price-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl border border-stone-200 shadow-xl max-w-md w-full overflow-hidden">
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
+        <h3 id="hotel-price-modal-title" class="font-serif text-base font-bold">💱 編輯飯店預算（多幣別）</h3>
+        <button type="button" onclick="closeHotelPriceModal()" class="text-stone-300 hover:text-white cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="submitHotelPriceOverride(event)" class="p-5 space-y-3.5">
+        <input type="hidden" id="hotel-price-code" />
+        <p class="text-xs text-stone-500">可填入訂房網實際報價（如歐元 €、日圓 ¥ 或丹麥克朗 DKK），系統會自動換算成台幣並套用至總表。</p>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">報價幣別</label>
+          <select id="hotel-price-currency" onchange="updateHotelPriceModalPreview()"
+            class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-terracotta-600">
+            <option value="TWD">TWD 台幣 (NT$)</option>
+            <option value="EUR">EUR 歐元 (€)</option>
+            <option value="JPY">JPY 日圓 (¥)</option>
+            <option value="DKK">DKK 丹麥克朗</option>
+            <option value="USD">USD 美元 (US$)</option>
+            <option value="GBP">GBP 英鎊 (£)</option>
+            <option value="CHF">CHF 瑞士法郎</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">6 人每晚最低 <span class="text-rose-500">*</span></label>
+            <input type="number" id="hotel-price-min" required min="0" step="any" oninput="updateHotelPriceModalPreview()"
+              class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300 focus:outline-none focus:border-terracotta-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">6 人每晚最高</label>
+            <input type="number" id="hotel-price-max" min="0" step="any" placeholder="留空同最低" oninput="updateHotelPriceModalPreview()"
+              class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300 focus:outline-none focus:border-terracotta-600" />
+          </div>
+        </div>
+        <div id="hotel-price-twd-preview" class="hidden text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2"></div>
+        <div class="pt-2 border-t border-stone-100 flex items-center justify-between gap-2">
+          <button type="button" id="btn-clear-hotel-override" onclick="clearHotelPriceOverride()" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">
+            恢復原始預估價
+          </button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeHotelPriceModal()" class="px-4 py-1.5 rounded-xl text-xs font-medium text-stone-600 hover:bg-stone-100 cursor-pointer">取消</button>
+            <button type="submit" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-terracotta-600 hover:bg-terracotta-700 text-white cursor-pointer">儲存並換算</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 基礎設定與資料定義
+    // =========================================================================
+    const GROUP_SIZE = 6;
+    const STORAGE_KEY_CUSTOM = 'europe_trip_2027_custom_hotels_v2';
+    const STORAGE_KEY_SELECTED = 'europe_trip_2027_selected_hotels_v2';
+    const STORAGE_KEY_TRANSPORT = 'europe_trip_2027_transport_items_v2';
+    const STORAGE_KEY_HOTEL_ATTACH = 'europe_trip_2027_hotel_attachments_v2';
+    const STORAGE_KEY_HOTEL_CLOUD_LINKS = 'europe_trip_2027_hotel_cloud_links_v1';
+    const STORAGE_KEY_SYNC_ROOM = 'europe_trip_2027_sync_room_v1';
+    const STORAGE_KEY_NICKNAME = 'europe_trip_2027_sync_nickname_v1';
+    const STORAGE_KEY_GAS_URL = 'europe_trip_2027_gas_url_v1';
+    const STORAGE_KEY_EXCHANGE_RATES = 'europe_trip_2027_exchange_rates_v1';
+    const STORAGE_KEY_HOTEL_OVERRIDES = 'europe_trip_2027_hotel_overrides_v1';
+    const MAX_ATTACHMENT_BYTES = 1.8 * 1024 * 1024;
+
+    const CURRENCY_META = {
+      TWD: { name: '台幣', symbol: 'NT$' },
+      EUR: { name: '歐元', symbol: '€' },
+      JPY: { name: '日圓', symbol: '¥' },
+      DKK: { name: '丹麥克朗', symbol: 'DKK ' },
+      USD: { name: '美元', symbol: 'US$' },
+      GBP: { name: '英鎊', symbol: '£' },
+      CHF: { name: '瑞士法郎', symbol: 'CHF ' }
+    };
+
+    const DEFAULT_EXCHANGE_RATES = {
+      TWD: 1,
+      EUR: 35.0,
+      JPY: 0.215,
+      DKK: 4.70,
+      USD: 32.5,
+      GBP: 41.0,
+      CHF: 36.5
+    };
+
+    const STAGES = [
+      {
+        id: 'stage-d1',
+        dayBadge: 'D1',
+        city: '東京羽田 Tokyo Haneda',
+        dateRange: '6/11 (五) → 6/12 (六)',
+        nights: 1,
+        days: [{ day: 'D1', date: '6/11 (五)' }],
+        tip: '20:20 抵達羽田，隔天 11:05 飛哥本哈根需重新託運，建議住 T3 航廈周邊。',
+        options: [
+          {
+            code: 'D1-A',
+            name: 'Hotel Villa Fontaine Grand 羽田機場',
+            tag: '直通航廈首選',
+            transitLocation: '直通 T3 航廈（出關步行 3 分鐘即達，免搭接駁車）',
+            roomConfig: '雙人房 × 3 間',
+            perNightMin: 12000,
+            perNightMax: 13800
+          },
+          {
+            code: 'D1-B',
+            name: '美居東京羽田機場酒店 (Mercure Tokyo Haneda)',
+            tag: '高 CP 值',
+            transitLocation: '距 T3 航廈車程約 10 分鐘（飯店提供免費接駁巴士）',
+            roomConfig: '雙人房 × 3 間',
+            perNightMin: 8850,
+            perNightMax: 10500
+          }
+        ]
+      },
+      {
+        id: 'stage-d2',
+        dayBadge: 'D2',
+        city: '哥本哈根 Copenhagen',
+        dateRange: '6/12 (六) → 6/13 (日)',
+        nights: 1,
+        days: [{ day: 'D2', date: '6/12 (六)' }],
+        tip: '轉機過夜 15 小時（行李直掛羅馬，僅帶隨身行李），隔日 06:00 前回到機場。',
+        options: [
+          {
+            code: 'D2-A',
+            name: 'Comfort Hotel Copenhagen Airport',
+            tag: '室內連通航廈',
+            transitLocation: '與機場 T3 有室內連通道，步行 3–5 分鐘直達報到櫃台',
+            roomConfig: '雙人房 × 3 間',
+            perNightMin: 13200,
+            perNightMax: 15000
+          },
+          {
+            code: 'D2-B',
+            name: 'Four Points Flex by Sheraton Copenhagen Airport',
+            tag: '機場周邊',
+            transitLocation: '距機場航廈步行約 8–10 分鐘（或搭 1 站輕軌）',
+            roomConfig: '雙人房 × 3 間',
+            perNightMin: 14500,
+            perNightMax: 16000
+          }
+        ]
+      },
+      {
+        id: 'stage-d3',
+        dayBadge: 'D3',
+        city: '巴里 Bari',
+        dateRange: '6/13 (日) → 6/14 (一)',
+        nights: 1,
+        days: [{ day: 'D3', date: '6/13 (日)' }],
+        tip: '週日下午抵達，隔天一早帶全數行李於中央車站旁搭巴士或 FAL 火車去馬泰拉。',
+        options: [
+          {
+            code: 'D3-A',
+            name: 'Hotel Excelsior Bari',
+            tag: '四星商務飯店',
+            transitLocation: '巴里中央車站（Bari Centrale）南側出口步行 3 分鐘',
+            roomConfig: '雙人房 × 3 間',
+            perNightMin: 12900,
+            perNightMax: 14100
+          },
+          {
+            code: 'D3-B',
+            name: 'Barirooms - Suite Station',
+            tag: '車站正對面',
+            transitLocation: '巴里中央車站正對面步行 2 分鐘（緊鄰 FAL 火車與巴士站）',
+            roomConfig: '雙人房 × 3 間',
+            perNightMin: 13500,
+            perNightMax: 14500
+          }
+        ]
+      },
+      {
+        id: 'stage-d4',
+        dayBadge: 'D4',
+        city: '馬泰拉 Matera',
+        dateRange: '6/14 (一) → 6/15 (二)',
+        nights: 1,
+        days: [{ day: 'D4', date: '6/14 (一)' }],
+        tip: 'Sassi 洞穴區為車輛管制區且階梯多，建議優先挑選有接駁車或平坦路線的洞穴飯店。',
+        options: [
+          {
+            code: 'D4-A',
+            name: 'Locanda di San Martino Hotel & Thermae Romanae',
+            tag: '洞穴飯店＋浴場',
+            transitLocation: 'Sasso Barisano 入口邊緣，飯店提供預約制免費接駁車載行李',
+            roomConfig: '雙人洞穴房 × 3 間',
+            perNightMin: 17400,
+            perNightMax: 19800
+          },
+          {
+            code: 'D4-B',
+            name: 'Caveoso Hotel',
+            tag: '無階梯平坦路線',
+            transitLocation: 'Sasso Caveoso 廣場旁，從外圍停車場沿平坦大道步行 10 分鐘',
+            roomConfig: '雙人洞穴房 × 3 間',
+            perNightMin: 15600,
+            perNightMax: 18000
+          },
+          {
+            code: 'D4-C',
+            name: 'THYMUS Residence nei Sassi',
+            tag: '4.9 高分精品',
+            transitLocation: 'Sasso Barisano 步行區內，距巴士下車點步行約 12 分鐘（部分石階）',
+            roomConfig: '雙人洞穴房 × 3 間',
+            perNightMin: 15000,
+            perNightMax: 17400
+          }
+        ]
+      },
+      {
+        id: 'stage-d5',
+        dayBadge: 'D5–D6',
+        city: '莫諾波利 Monopoli',
+        dateRange: '6/15 (二) → 6/17 (四)',
+        nights: 2,
+        days: [
+          { day: 'D5', date: '6/15 (二)' },
+          { day: 'D6', date: '6/16 (三)' }
+        ],
+        tip: '連住 2 晚且有 8–9 人座包車接送，推薦老城外環車道旁的三房公寓，上下行李與洗衣最方便。',
+        options: [
+          {
+            code: 'D5-A',
+            name: 'Albergo Diffuso Monopoli',
+            tag: '分散式精品飯店',
+            transitLocation: '分散於老城與舊港，距外圍包車上下車廣場步行 3–5 分鐘',
+            roomConfig: '雙人房 × 3 間',
+            perNightMin: 11800,
+            perNightMax: 13500
+          },
+          {
+            code: 'D5-B',
+            name: 'Casa Nave',
+            tag: '舊港步行 2 分鐘',
+            transitLocation: '老城中心步行街（Via Garibaldi），距外圍車道步行 4 分鐘',
+            roomConfig: '雙人房 × 3 間',
+            perNightMin: 12000,
+            perNightMax: 13500
+          },
+          {
+            code: 'D5-C',
+            name: '老城外圍三房兩衛整層公寓（建議訂房網挑選）',
+            tag: '團體包棟 CP 值王',
+            transitLocation: '緊鄰老城城牆外環車道，8–9 人座小巴可直接停門口上下行李',
+            roomConfig: '三房兩衛整層公寓 × 1 戶（附洗衣機）',
+            perNightMin: 8500,
+            perNightMax: 11500
+          }
+        ]
+      },
+      {
+        id: 'stage-d7',
+        dayBadge: 'D7–D8',
+        city: '瓦萊塔 Valletta（馬爾他）',
+        dateRange: '6/17 (四) → 6/19 (六)',
+        nights: 2,
+        days: [
+          { day: 'D7', date: '6/17 (四)' },
+          { day: 'D8', date: '6/18 (五)' }
+        ],
+        tip: '瓦萊塔老城多古蹟建築，務必確認設有電梯；靠近城門巴士總站方便 D8 前往姆迪納與藍洞。',
+        options: [
+          {
+            code: 'D7-A',
+            name: 'Osborne Hotel',
+            tag: '全館有電梯',
+            transitLocation: '瓦萊塔老城西側，步行 5 分鐘至城門巴士總站',
+            roomConfig: '雙人房 × 3 間',
+            perNightMin: 19500,
+            perNightMax: 22500
+          },
+          {
+            code: 'D7-B',
+            name: 'Castille Hotel',
+            tag: '高 CP 值＋電梯',
+            transitLocation: '緊鄰卡斯蒂利亞廣場，步行 3 分鐘即達巴士總站與上巴拉卡花園',
+            roomConfig: '雙人房 × 3 間',
+            perNightMin: 14500,
+            perNightMax: 16800
+          }
+        ]
+      },
+      {
+        id: 'stage-d9',
+        dayBadge: 'D9',
+        city: '拿坡里 Napoli',
+        dateRange: '6/19 (六) → 6/20 (日)',
+        nights: 1,
+        days: [{ day: 'D9', date: '6/19 (六)' }],
+        tip: '隔天一早於中央車站樓下搭 Circumvesuviana 私鐵去龐貝與蘇連多，住車站旁最省時。',
+        options: [
+          {
+            code: 'D9-A',
+            name: 'Grand Hotel Europa',
+            tag: '車站正對面',
+            transitLocation: '拿坡里中央車站（Napoli Centrale）正對面步行 2 分鐘',
+            roomConfig: '雙人房 × 3 間',
+            perNightMin: 10800,
+            perNightMax: 12000
+          },
+          {
+            code: 'D9-B',
+            name: 'Napoli Urban Suite',
+            tag: '現代精品旅宿',
+            transitLocation: '距拿坡里中央車站步行約 4–5 分鐘',
+            roomConfig: '雙人房 × 3 間',
+            perNightMin: 10500,
+            perNightMax: 11800
+          }
+        ]
+      },
+      {
+        id: 'stage-d10',
+        dayBadge: 'D10–D11',
+        city: '蘇連多 Sorrento',
+        dateRange: '6/20 (日) → 6/22 (二)',
+        nights: 2,
+        days: [
+          { day: 'D10', date: '6/20 (日)' },
+          { day: 'D11', date: '6/21 (一)' }
+        ],
+        tip: '6 月為阿瑪菲海岸大旺季，靠近火車站同時方便 D11 去碼頭搭快艇與 D12 包車出發。',
+        options: [
+          {
+            code: 'D10-A',
+            name: 'Cioffi Sorrento rooms',
+            tag: '車站步行 4 分鐘',
+            transitLocation: '距蘇連多火車站步行 4 分鐘，步行 12 分鐘達卡布里島快艇碼頭',
+            roomConfig: '雙人房 × 3 間',
+            perNightMin: 15500,
+            perNightMax: 17500
+          },
+          {
+            code: 'D10-B',
+            name: 'Unconventional Sorrento Coast',
+            tag: '4.8 高分評價',
+            transitLocation: '位於車站與老城外圍（距車站步行約 10 分鐘），環境清幽',
+            roomConfig: '雙人房 × 3 間',
+            perNightMin: 17500,
+            perNightMax: 19500
+          }
+        ]
+      },
+      {
+        id: 'stage-d12',
+        dayBadge: 'D12–D14',
+        city: '米蘭 Milan',
+        dateRange: '6/22 (二) → 6/25 (五)',
+        nights: 3,
+        days: [
+          { day: 'D12', date: '6/22 (二)' },
+          { day: 'D13', date: '6/23 (三)' },
+          { day: 'D14', date: '6/24 (四)' }
+        ],
+        tip: 'D12 晚間搭高鐵抵達、D13 去科莫湖、D15 清晨搭 Malpensa Express 去機場，住中央車站旁最無縫。',
+        options: [
+          {
+            code: 'D12-A',
+            name: 'Residenza Delle Città',
+            tag: '四星公寓式酒店',
+            transitLocation: '距米蘭中央車站步行 6–7 分鐘（東側安靜住宅區、24H 櫃台）',
+            roomConfig: '兩房公寓(4人) + 一房公寓(2人)',
+            perNightMin: 14000,
+            perNightMax: 15800
+          },
+          {
+            code: 'D12-B',
+            name: 'Residence De La Gare',
+            tag: '高 CP 值公寓式',
+            transitLocation: '距米蘭中央車站步行 4–5 分鐘，緊鄰地鐵 Caiazzo 站',
+            roomConfig: '一房一廳公寓(3人) × 2 間',
+            perNightMin: 13800,
+            perNightMax: 15500
+          },
+          {
+            code: 'D12-C',
+            name: 'Best Western Hotel Madison',
+            tag: '商務飯店含早餐',
+            transitLocation: '距米蘭中央車站步行 3–4 分鐘，全程平坦無障礙',
+            roomConfig: '雙人房 × 3 間',
+            perNightMin: 15600,
+            perNightMax: 17400
+          }
+        ]
+      }
+    ];
+
+    const PRESETS = {
+      value: {
+        'stage-d1': 'D1-B', 'stage-d2': 'D2-A', 'stage-d3': 'D3-A',
+        'stage-d4': 'D4-B', 'stage-d5': 'D5-C', 'stage-d7': 'D7-B',
+        'stage-d9': 'D9-A', 'stage-d10': 'D10-A', 'stage-d12': 'D12-B'
+      },
+      comfort: {
+        'stage-d1': 'D1-A', 'stage-d2': 'D2-A', 'stage-d3': 'D3-B',
+        'stage-d4': 'D4-A', 'stage-d5': 'D5-C', 'stage-d7': 'D7-A',
+        'stage-d9': 'D9-A', 'stage-d10': 'D10-A', 'stage-d12': 'D12-A'
+      }
+    };
+
+    const DEFAULT_TRANSPORT_ITEMS = [
+      { id: 'tr-1', date: 'D1–D3 / D15–D16', mode: '✈️ 飛機', route: '四段合訂主機票（台北 ↔ 東京 ↔ 哥本哈根 ↔ 羅馬/米蘭）', flightInfo: '長榮 BR190/BR191 商務艙 + 北歐航空（每人 TWD 112,083，含 2×32kg）', costGroup: 672498, currency: 'TWD', origCost: 672498, note: '已查價主機票', cloudUrl: '' },
+      { id: 'tr-2', date: 'D3 · 6/13 (日)', mode: '✈️ 飛機', route: '羅馬 FCO → 巴里 BRI', flightInfo: '義大利航空 AZ1613 (13:30 → 14:35，每人 TWD 6,510，含 1×23kg)', costGroup: 39060, currency: 'TWD', origCost: 39060, note: '另訂國內線', cloudUrl: '' },
+      { id: 'tr-3', date: 'D3 · 6/13 (日)', mode: '🚄 高鐵 / 火車', route: '巴里機場 BRI → 巴里中央車站', flightInfo: '機場快線鐵路（每人約 €5.5）', costGroup: 1200, currency: 'TWD', origCost: 1200, note: '現場購票', cloudUrl: '' },
+      { id: 'tr-4', date: 'D4 · 6/14 (一)', mode: '🚌 巴士', route: '巴里 → 馬泰拉', flightInfo: 'Flixbus / Marozzi 巴士或 FAL 火車（約 1.5 小時，每人約 €8–10）', costGroup: 2100, currency: 'TWD', origCost: 2100, note: '預估', cloudUrl: '' },
+      { id: 'tr-5', date: 'D5 · 6/15 (二)', mode: '🚗 私人包車', route: '馬泰拉 → 莫諾波利（單程接送）', flightInfo: '8–9 人座小巴包車直達（約 1.5 小時，全團約 €250–300）', costGroup: 9800, currency: 'TWD', origCost: 9800, note: '待向車行確認', cloudUrl: '' },
+      { id: 'tr-6', date: 'D6 · 6/16 (三)', mode: '🚗 私人包車', route: '莫諾波利 → 波利尼亞諾 → 阿爾貝羅貝洛（一日包車）', flightInfo: '8–9 人座小巴全日包車（約 8–9 小時，全團約 €450–550）', costGroup: 17500, currency: 'TWD', origCost: 17500, note: '待向車行確認', cloudUrl: '' },
+      { id: 'tr-7', date: 'D7 · 6/17 (四)', mode: '🚄 高鐵 / 火車', route: '莫諾波利 → 巴里中央車站 → 巴里機場 BRI', flightInfo: '區域火車轉機場線（每人約 €10）', costGroup: 2100, currency: 'TWD', origCost: 2100, note: '預估', cloudUrl: '' },
+      { id: 'tr-8', date: 'D7 · 6/17 (四)', mode: '✈️ 飛機', route: '巴里 BRI → 馬爾他 MLA', flightInfo: '瑞安航空直飛（含 20–23kg 託運行李，每人預估 TWD 3,500）', costGroup: 21000, currency: 'TWD', origCost: 21000, note: '另訂廉航', cloudUrl: '' },
+      { id: 'tr-9', date: 'D8 · 6/18 (五)', mode: '🚌 巴士', route: '馬爾他瓦萊塔 ↔ 姆迪納 / 藍洞（含機場來回接送）', flightInfo: '當地巴士 / Bolt 叫車分攤（含機場接駁與景點交通）', costGroup: 4200, currency: 'TWD', origCost: 4200, note: '預估', cloudUrl: '' },
+      { id: 'tr-10', date: 'D9 · 6/19 (六)', mode: '✈️ 飛機', route: '馬爾他 MLA → 拿坡里 NAP', flightInfo: '瑞安或易捷直飛（含 20–23kg 託運行李，每人預估 TWD 3,800）', costGroup: 22800, currency: 'TWD', origCost: 22800, note: '另訂廉航', cloudUrl: '' },
+      { id: 'tr-11', date: 'D10–D11', mode: '⛴️ 渡輪 / 快艇', route: '拿坡里→龐貝→蘇連多私鐵 ＋ 蘇連多↔卡布里島快艇來回', flightInfo: 'Circumvesuviana 私鐵 + 蘇連多高速快艇（每人合計約 €55）', costGroup: 11800, currency: 'TWD', origCost: 11800, note: '預估', cloudUrl: '' },
+      { id: 'tr-12', date: 'D12 · 6/22 (二)', mode: '🚗 私人包車', route: '蘇連多 → 波西塔諾 / 阿瑪菲 → 拿坡里中央車站（包車）', flightInfo: '8–9 人座小巴早出發遊海岸線並送達車站（全團約 €550–650）', costGroup: 21000, currency: 'TWD', origCost: 21000, note: '待向車行確認', cloudUrl: '' },
+      { id: 'tr-13', date: 'D12–D15', mode: '🚄 高鐵 / 火車', route: '拿坡里→米蘭高鐵 ＋ 科莫湖來回 ＋ 米蘭機場快線', flightInfo: '義大利高鐵（可改期約 €90/人）+ 科莫湖火車 + Malpensa Express €13/人', costGroup: 24500, currency: 'TWD', origCost: 24500, note: '建議提早訂早鳥票', cloudUrl: '' }
+    ];
+
+    // =========================================================================
+    // 狀態管理與雲端多人同步引擎（方案一）
+    // =========================================================================
+    let selectedOptions = { ...PRESETS.comfort };
+    let customHotelsByStage = {};
+    let transportItems = DEFAULT_TRANSPORT_ITEMS.map(item => ({ ...item }));
+    let hotelAttachments = {};
+    let hotelCloudLinks = {};
+    let exchangeRates = { ...DEFAULT_EXCHANGE_RATES };
+    let hotelPriceOverrides = {};
+    let editingTransportAttachment = null;
+    let activePreset = 'comfort';
+
+    let currentRoomCode = 'EUROPE2027-6P';
+    let currentNickname = '旅伴';
+    let customGasUrl = '';
+    let lastSyncMeta = { updatedBy: '', updatedAt: 0, lastAction: '' };
+
+    let syncEngineMode = 'local';
+    let fbDb = null;
+    let fbMod = null;
+    let fbUnsubscribe = null;
+    let isApplyingRemote = false;
+    let syncPushTimer = null;
+    let broadcastChannel = null;
+
+    function getClientSessionId() {
+      let sid = sessionStorage.getItem('europe_trip_session_id');
+      if (!sid) {
+        sid = 'cli-' + Math.random().toString(36).slice(2, 10);
+        sessionStorage.setItem('europe_trip_session_id', sid);
+      }
+      return sid;
+    }
+
+    function loadSavedState() {
+      try {
+        const sRoom = localStorage.getItem(STORAGE_KEY_SYNC_ROOM);
+        if (sRoom) currentRoomCode = sRoom;
+        const sNick = localStorage.getItem(STORAGE_KEY_NICKNAME);
+        if (sNick) currentNickname = sNick;
+        const sGas = localStorage.getItem(STORAGE_KEY_GAS_URL);
+        if (sGas) customGasUrl = sGas;
+
+        const sCustom = localStorage.getItem(STORAGE_KEY_CUSTOM);
+        if (sCustom) customHotelsByStage = JSON.parse(sCustom) || {};
+        const sSelected = localStorage.getItem(STORAGE_KEY_SELECTED);
+        if (sSelected) {
+          selectedOptions = JSON.parse(sSelected) || { ...PRESETS.comfort };
+          activePreset = null;
+        }
+        const sTransport = localStorage.getItem(STORAGE_KEY_TRANSPORT);
+        if (sTransport) {
+          const parsed = JSON.parse(sTransport);
+          if (Array.isArray(parsed)) transportItems = parsed;
+        }
+        const sAttach = localStorage.getItem(STORAGE_KEY_HOTEL_ATTACH);
+        if (sAttach) hotelAttachments = JSON.parse(sAttach) || {};
+        const sCloudLinks = localStorage.getItem(STORAGE_KEY_HOTEL_CLOUD_LINKS);
+        if (sCloudLinks) hotelCloudLinks = JSON.parse(sCloudLinks) || {};
+        const sRates = localStorage.getItem(STORAGE_KEY_EXCHANGE_RATES);
+        if (sRates) exchangeRates = { ...DEFAULT_EXCHANGE_RATES, ...(JSON.parse(sRates) || {}), TWD: 1 };
+        const sOverrides = localStorage.getItem(STORAGE_KEY_HOTEL_OVERRIDES);
+        if (sOverrides) hotelPriceOverrides = JSON.parse(sOverrides) || {};
+      } catch (err) {
+        console.warn('讀取本地儲存失敗:', err);
+      }
+    }
+
+    function buildSyncablePayload(actionLabel) {
+      const lightTransport = transportItems.map(item => ({
+        id: item.id,
+        date: item.date,
+        mode: item.mode,
+        route: item.route,
+        flightInfo: item.flightInfo,
+        costGroup: item.costGroup,
+        currency: item.currency || 'TWD',
+        origCost: item.origCost !== undefined ? item.origCost : item.costGroup,
+        note: item.note || '',
+        cloudUrl: item.cloudUrl || ''
+      }));
+
+      return {
+        roomCode: currentRoomCode,
+        selectedOptions: selectedOptions,
+        customHotelsByStage: customHotelsByStage,
+        transportItems: lightTransport,
+        hotelCloudLinks: hotelCloudLinks,
+        exchangeRates: exchangeRates,
+        hotelPriceOverrides: hotelPriceOverrides,
+        updatedBy: currentNickname || '旅伴',
+        updatedAt: Date.now(),
+        lastAction: actionLabel || '更新了行程預算',
+        senderId: getClientSessionId()
+      };
+    }
+
+    function applyRemotePayload(data, sourceLabel) {
+      if (!data || typeof data !== 'object') return;
+      isApplyingRemote = true;
+      try {
+        if (data.selectedOptions && typeof data.selectedOptions === 'object') {
+          selectedOptions = data.selectedOptions;
+        }
+        if (data.customHotelsByStage && typeof data.customHotelsByStage === 'object') {
+          customHotelsByStage = data.customHotelsByStage;
+        }
+        if (data.hotelCloudLinks && typeof data.hotelCloudLinks === 'object') {
+          hotelCloudLinks = data.hotelCloudLinks;
+        }
+        if (data.exchangeRates && typeof data.exchangeRates === 'object') {
+          exchangeRates = { ...DEFAULT_EXCHANGE_RATES, ...data.exchangeRates, TWD: 1 };
+        }
+        if (data.hotelPriceOverrides && typeof data.hotelPriceOverrides === 'object') {
+          hotelPriceOverrides = data.hotelPriceOverrides;
+        }
+        if (Array.isArray(data.transportItems)) {
+          const localAttachMap = {};
+          transportItems.forEach(t => {
+            if (t.attachment) localAttachMap[t.id] = t.attachment;
+          });
+          transportItems = data.transportItems.map(t => ({
+            ...t,
+            attachment: localAttachMap[t.id] || null
+          }));
+        }
+        lastSyncMeta = {
+          updatedBy: data.updatedBy || '旅伴',
+          updatedAt: data.updatedAt || Date.now(),
+          lastAction: data.lastAction || '更新資料'
+        };
+        activePreset = null;
+        saveLocalOnly();
+        updatePresetButtonStyles();
+        renderStages();
+        renderTransportSection();
+        renderSummaryAndSchedule();
+        updateSyncActivityUI();
+        if (sourceLabel) showToast(sourceLabel);
+      } finally {
+        isApplyingRemote = false;
+      }
+    }
+
+    function saveLocalOnly() {
+      try {
+        localStorage.setItem(STORAGE_KEY_CUSTOM, JSON.stringify(customHotelsByStage));
+        localStorage.setItem(STORAGE_KEY_SELECTED, JSON.stringify(selectedOptions));
+        localStorage.setItem(STORAGE_KEY_TRANSPORT, JSON.stringify(transportItems));
+        localStorage.setItem(STORAGE_KEY_HOTEL_ATTACH, JSON.stringify(hotelAttachments));
+        localStorage.setItem(STORAGE_KEY_HOTEL_CLOUD_LINKS, JSON.stringify(hotelCloudLinks));
+        localStorage.setItem(STORAGE_KEY_EXCHANGE_RATES, JSON.stringify(exchangeRates));
+        localStorage.setItem(STORAGE_KEY_HOTEL_OVERRIDES, JSON.stringify(hotelPriceOverrides));
+      } catch (err) {
+        showToast('瀏覽器儲存空間不足，請減少本機大型附件');
+      }
+    }
+
+    function saveState(actionLabel) {
+      saveLocalOnly();
+      if (isApplyingRemote) return;
+
+      const payload = buildSyncablePayload(actionLabel);
+      lastSyncMeta = {
+        updatedBy: payload.updatedBy,
+        updatedAt: payload.updatedAt,
+        lastAction: payload.lastAction
+      };
+      updateSyncActivityUI();
+
+      if (broadcastChannel) {
+        try {
+          broadcastChannel.postMessage({ type: 'SYNC_STATE', payload: payload });
+        } catch (e) {}
+      }
+
+      clearTimeout(syncPushTimer);
+      syncPushTimer = setTimeout(() => {
+        pushToCloud(payload);
+      }, 400);
+    }
+
+    function setSyncStatusUI(state, text) {
+      const dot = document.getElementById('header-sync-dot');
+      const label = document.getElementById('header-sync-text');
+      const pill = document.getElementById('header-sync-pill');
+      if (!dot || !label || !pill) return;
+
+      label.textContent = text;
+      if (state === 'online') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        pill.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center gap-1.5';
+      } else if (state === 'syncing') {
+        dot.className = 'w-2 h-2 rounded-full bg-sky-500 animate-ping';
+        pill.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 inline-flex items-center gap-1.5';
+      } else if (state === 'local') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        pill.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 inline-flex items-center gap-1.5';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+        pill.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 inline-flex items-center gap-1.5';
+      }
+    }
+
+    function updateSyncActivityUI() {
+      const el = document.getElementById('sync-last-activity');
+      const modalLog = document.getElementById('sync-modal-last-log');
+      if (!lastSyncMeta.updatedAt) return;
+      const t = new Date(lastSyncMeta.updatedAt);
+      const timeStr = t.toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
+      const msg = '最近異動：' + lastSyncMeta.updatedBy + ' 於 ' + timeStr + ' ' + lastSyncMeta.lastAction;
+      if (el) el.textContent = msg;
+      if (modalLog) modalLog.textContent = msg;
+    }
+
+    async function initCloudSync() {
+      if (typeof BroadcastChannel !== 'undefined') {
+        broadcastChannel = new BroadcastChannel('europe_trip_2027_sync');
+        broadcastChannel.onmessage = (ev) => {
+          if (ev.data && ev.data.type === 'SYNC_STATE' && ev.data.payload) {
+            const p = ev.data.payload;
+            if (p.roomCode === currentRoomCode && p.senderId !== getClientSessionId()) {
+              applyRemotePayload(p, '已同步來自其他分頁的更新');
+            }
+          }
+        };
+      }
+
+      if (customGasUrl) {
+        syncEngineMode = 'gas';
+        setSyncStatusUI('online', 'Google 試算表同步中');
+        await pullFromGas();
+        return;
+      }
+
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try {
+          setSyncStatusUI('syncing', '連線內建雲端中...');
+          const appMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
+          const authMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
+          const fsMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+
+          const firebaseConfig = typeof __firebase_config === 'string'
+            ? JSON.parse(__firebase_config)
+            : __firebase_config;
+
+          const app = appMod.initializeApp(firebaseConfig);
+          const auth = authMod.getAuth(app);
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await authMod.signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await authMod.signInAnonymously(auth);
+          }
+
+          fbDb = fsMod.getFirestore(app);
+          fbMod = fsMod;
+          syncEngineMode = 'firebase';
+          subscribeFirebaseRoom();
+          return;
+        } catch (err) {
+          console.warn('內建雲端初始化失敗，切換至本機＋同步碼模式:', err);
+        }
+      }
+
+      syncEngineMode = 'local';
+      setSyncStatusUI('local', '本機自動儲存（可用同步碼分享）');
+    }
+
+    function getFirebaseDocRef() {
+      const appId = (typeof __app_id !== 'undefined' && __app_id) ? __app_id : 'europe-trip-2027';
+      const safeRoom = currentRoomCode.replace(/[^A-Za-z0-9_-]/g, '').toUpperCase() || 'DEFAULT';
+      return fbMod.doc(fbDb, 'artifacts', appId, 'public', 'data', 'trip_rooms', safeRoom);
+    }
+
+    function subscribeFirebaseRoom() {
+      if (!fbDb || !fbMod) return;
+      if (fbUnsubscribe) fbUnsubscribe();
+
+      const docRef = getFirebaseDocRef();
+      setSyncStatusUI('syncing', '載入團隊資料中...');
+
+      fbUnsubscribe = fbMod.onSnapshot(docRef, (snap) => {
+        setSyncStatusUI('online', '雲端即時同步中 (' + currentRoomCode + ')');
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data.senderId !== getClientSessionId()) {
+            applyRemotePayload(data, '☁️ ' + (data.updatedBy || '旅伴') + ' 剛剛更新了行程！');
+          } else {
+            lastSyncMeta = {
+              updatedBy: data.updatedBy || currentNickname,
+              updatedAt: data.updatedAt || Date.now(),
+              lastAction: data.lastAction || '已同步'
+            };
+            updateSyncActivityUI();
+          }
+        } else {
+          pushToCloud(buildSyncablePayload('建立了團隊同步空間'));
+        }
+      }, (err) => {
+        console.warn('雲端監聽失敗:', err);
+        setSyncStatusUI('error', '雲端連線中斷（已改存本機）');
+      });
+    }
+
+    async function pushToCloud(payload) {
+      if (syncEngineMode === 'firebase' && fbDb && fbMod) {
+        try {
+          setSyncStatusUI('syncing', '正在同步至雲端...');
+          await fbMod.setDoc(getFirebaseDocRef(), payload, { merge: true });
+          setSyncStatusUI('online', '雲端即時同步中 (' + currentRoomCode + ')');
+        } catch (err) {
+          console.warn('Firebase 寫入失敗:', err);
+          setSyncStatusUI('error', '雲端寫入失敗（已存本機）');
+        }
+      } else if (syncEngineMode === 'gas' && customGasUrl) {
+        try {
+          setSyncStatusUI('syncing', '正在寫入試算表...');
+          await fetch(customGasUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          setSyncStatusUI('online', 'Google 試算表同步中');
+        } catch (err) {
+          setSyncStatusUI('error', '試算表寫入失敗');
+        }
+      }
+    }
+
+    async function pullFromGas() {
+      if (!customGasUrl) return;
+      try {
+        setSyncStatusUI('syncing', '正在拉取最新試算表...');
+        const sep = customGasUrl.indexOf('?') === -1 ? '?' : '&';
+        const res = await fetch(customGasUrl + sep + 'room=' + encodeURIComponent(currentRoomCode));
+        const data = await res.json();
+        if (data && data.selectedOptions) {
+          applyRemotePayload(data, '已從 Google 試算表同步最新進度');
+        }
+        setSyncStatusUI('online', 'Google 試算表同步中');
+      } catch (err) {
+        setSyncStatusUI('error', '試算表讀取失敗');
+      }
+    }
+
+    function switchSyncRoom() {
+      const input = document.getElementById('sync-room-input');
+      const cleaned = (input.value || '').trim().replace(/[^A-Za-z0-9_-]/g, '').toUpperCase();
+      if (!cleaned) {
+        showToast('請輸入英文或數字組成的團隊代碼');
+        return;
+      }
+      currentRoomCode = cleaned;
+      input.value = cleaned;
+      localStorage.setItem(STORAGE_KEY_SYNC_ROOM, currentRoomCode);
+
+      if (syncEngineMode === 'firebase') {
+        subscribeFirebaseRoom();
+        showToast('已切換至雲端團隊代碼：' + currentRoomCode);
+      } else if (syncEngineMode === 'gas') {
+        pullFromGas();
+        showToast('已切換試算表代碼：' + currentRoomCode);
+      } else {
+        showToast('已更新團隊代碼為 ' + currentRoomCode + '（可使用「同步設定 / 分享碼」傳給旅伴）');
+      }
+    }
+
+    function saveNickname(val) {
+      currentNickname = (val || '').trim() || '旅伴';
+      localStorage.setItem(STORAGE_KEY_NICKNAME, currentNickname);
+      showToast('已設定編輯者暱稱為「' + currentNickname + '」');
+    }
+
+    async function manualCloudPull() {
+      if (syncEngineMode === 'firebase' && fbDb && fbMod) {
+        try {
+          setSyncStatusUI('syncing', '重新拉取雲端資料...');
+          const snap = await fbMod.getDoc(getFirebaseDocRef());
+          if (snap.exists()) {
+            applyRemotePayload(snap.data(), '已拉取雲端最新進度！');
+          } else {
+            showToast('雲端尚無資料，已推送目前本機設定');
+            await pushToCloud(buildSyncablePayload('手動同步資料'));
+          }
+          setSyncStatusUI('online', '雲端即時同步中 (' + currentRoomCode + ')');
+        } catch (err) {
+          showToast('拉取失敗，請檢查網路連線');
+        }
+      } else if (syncEngineMode === 'gas') {
+        await pullFromGas();
+      } else {
+        openSyncModal();
+      }
+    }
+
+    // =========================================================================
+    // 同步中心 Modal 與快速同步碼
+    // =========================================================================
+    function openSyncModal() {
+      const modal = document.getElementById('sync-modal');
+      const badge = document.getElementById('sync-modal-mode-badge');
+      const desc = document.getElementById('sync-modal-mode-desc');
+      document.getElementById('custom-gas-url-input').value = customGasUrl || '';
+
+      if (syncEngineMode === 'firebase') {
+        badge.textContent = '🟢 內建雲端即時同步（方案一已啟用）';
+        badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        desc.textContent = '只要旅伴打開此頁面並輸入相同的團隊代碼「' + currentRoomCode + '」，任何修改都會在 1 秒內自動同步到所有人畫面。';
+      } else if (syncEngineMode === 'gas') {
+        badge.textContent = '🟢 Google 試算表同步中（方案二）';
+        badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        desc.textContent = '已連接至您自訂的 Google Apps Script 試算表端點，修改將自動寫入試算表。';
+      } else {
+        badge.textContent = '🟡 本機＋跨裝置同步碼模式';
+        badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+        desc.textContent = '目前執行環境未偵測到內建雲端後端，系統已啟用「本機自動儲存 ＋ 同裝置跨分頁即時同步」。您可以使用下方「快速同步碼」透過 LINE 傳給 5 位旅伴，一秒完成跨手機同步！';
+      }
+
+      updateSyncActivityUI();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSyncModal() {
+      const modal = document.getElementById('sync-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function encodeSyncCode(obj) {
+      const jsonStr = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(jsonStr);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+      return 'E2027-' + btoa(binary);
+    }
+
+    function decodeSyncCode(codeStr) {
+      const trimmed = (codeStr || '').trim();
+      const raw = trimmed.indexOf('E2027-') === 0 ? trimmed.slice(6) : trimmed;
+      const binary = atob(raw);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      const jsonStr = new TextDecoder().decode(bytes);
+      return JSON.parse(jsonStr);
+    }
+
+    function copyQuickSyncCode() {
+      const payload = buildSyncablePayload('產生同步碼分享');
+      const code = encodeSyncCode(payload);
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('已複製「目前進度同步碼」，請直接貼到 LINE 群組給旅伴！');
+      } catch (e) {
+        showToast('複製失敗，請重試');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function applyQuickSyncCode() {
+      const input = document.getElementById('import-sync-code-input');
+      const val = (input.value || '').trim();
+      if (!val) {
+        showToast('請先貼上旅伴傳來的同步碼');
+        return;
+      }
+      try {
+        const data = decodeSyncCode(val);
+        applyRemotePayload(data, '✅ 已成功套用旅伴的同步碼進度！');
+        input.value = '';
+        closeSyncModal();
+      } catch (err) {
+        showToast('同步碼格式不正確，請確認是否完整複製');
+      }
+    }
+
+    function saveCustomGasUrl() {
+      const val = (document.getElementById('custom-gas-url-input').value || '').trim();
+      customGasUrl = val;
+      localStorage.setItem(STORAGE_KEY_GAS_URL, val);
+      if (val) {
+        syncEngineMode = 'gas';
+        setSyncStatusUI('online', 'Google 試算表同步中');
+        pullFromGas();
+        showToast('已儲存 Google Apps Script 連線網址');
+      } else {
+        syncEngineMode = fbDb ? 'firebase' : 'local';
+        setSyncStatusUI(fbDb ? 'online' : 'local', fbDb ? '雲端即時同步中' : '本機自動儲存（可用同步碼分享）');
+        showToast('已清除自訂網址');
+      }
+      closeSyncModal();
+    }
+
+    // =========================================================================
+    // 工具函式與多幣別換算
+    // =========================================================================
+    function formatTWD(num) {
+      return 'NT$' + Math.round(Number(num) || 0).toLocaleString('zh-TW');
+    }
+
+    function toTWD(amount, currency) {
+      const rate = exchangeRates[currency || 'TWD'] || 1;
+      return Math.round((Number(amount) || 0) * rate);
+    }
+
+    function formatOrigCurrency(amount, currency) {
+      const cur = currency || 'TWD';
+      const meta = CURRENCY_META[cur] || { symbol: cur + ' ' };
+      const num = Number(amount) || 0;
+      const formatted = Number.isInteger(num)
+        ? num.toLocaleString('zh-TW')
+        : num.toLocaleString('zh-TW', { maximumFractionDigits: 2 });
+      return meta.symbol + formatted;
+    }
+
+    function getHotelEffectivePricing(opt) {
+      const ov = hotelPriceOverrides[opt.code];
+      if (ov) {
+        const cur = ov.currency || 'TWD';
+        const oMin = Number(ov.min) || 0;
+        const oMax = ov.max !== undefined && ov.max !== null ? (Number(ov.max) || oMin) : oMin;
+        return {
+          currency: cur,
+          origMin: Math.min(oMin, oMax),
+          origMax: Math.max(oMin, oMax),
+          twdMin: toTWD(Math.min(oMin, oMax), cur),
+          twdMax: toTWD(Math.max(oMin, oMax), cur),
+          isOverridden: true
+        };
+      }
+      if (opt.currency && opt.currency !== 'TWD' && opt.origMin !== undefined) {
+        const oMin = Number(opt.origMin) || 0;
+        const oMax = opt.origMax !== undefined ? (Number(opt.origMax) || oMin) : oMin;
+        return {
+          currency: opt.currency,
+          origMin: Math.min(oMin, oMax),
+          origMax: Math.max(oMin, oMax),
+          twdMin: toTWD(Math.min(oMin, oMax), opt.currency),
+          twdMax: toTWD(Math.max(oMin, oMax), opt.currency),
+          isOverridden: false
+        };
+      }
+      return {
+        currency: 'TWD',
+        origMin: Number(opt.perNightMin) || 0,
+        origMax: Number(opt.perNightMax) || 0,
+        twdMin: Number(opt.perNightMin) || 0,
+        twdMax: Number(opt.perNightMax) || 0,
+        isOverridden: false
+      };
+    }
+
+    function getTransportEffectiveTWD(item) {
+      const cur = item.currency || 'TWD';
+      const orig = item.origCost !== undefined ? Number(item.origCost) : Number(item.costGroup);
+      return toTWD(orig || 0, cur);
+    }
+
+    function getCurrencyOptionsHtml(selectedCur) {
+      const cur = selectedCur || 'TWD';
+      return Object.keys(CURRENCY_META).map(code =>
+        '<option value="' + code + '"' + (code === cur ? ' selected' : '') + '>' + code + '</option>'
+      ).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getStageAllOptions(stage) {
+      const customList = customHotelsByStage[stage.id] || [];
+      return stage.options.concat(customList);
+    }
+
+    function getSelectedOptionForStage(stage) {
+      const code = selectedOptions[stage.id];
+      if (!code) return null;
+      return getStageAllOptions(stage).find(opt => opt.code === code) || null;
+    }
+
+    function getGoogleMapsUrl(opt, city) {
+      if (opt.mapUrl && opt.mapUrl.trim()) return opt.mapUrl.trim();
+      const query = encodeURIComponent(opt.name + ' ' + city);
+      return 'https://www.google.com/maps/search/?api=1&query=' + query;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const textEl = document.getElementById('toast-message');
+      if (!toast || !textEl) return;
+      textEl.textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3200);
+    }
+
+    function updatePresetButtonStyles() {
+      const btnVal = document.getElementById('btn-preset-value');
+      const btnCom = document.getElementById('btn-preset-comfort');
+      if (!btnVal || !btnCom) return;
+
+      const activeClass = 'bg-terracotta-600 text-white border-terracotta-600 shadow-sm';
+      const inactiveClass = 'bg-white text-slate-700 border-stone-300 hover:bg-stone-50';
+
+      btnVal.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all cursor-pointer ' +
+        (activePreset === 'value' ? activeClass : inactiveClass);
+      btnCom.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all cursor-pointer ' +
+        (activePreset === 'comfort' ? activeClass : inactiveClass);
+    }
+
+    // =========================================================================
+    // 匯率設定 Modal 與任意飯店多幣別改價 Modal
+    // =========================================================================
+    function openExchangeRateModal() {
+      const container = document.getElementById('exchange-rate-inputs');
+      const foreignKeys = Object.keys(CURRENCY_META).filter(k => k !== 'TWD');
+      container.innerHTML = foreignKeys.map(code => {
+        const meta = CURRENCY_META[code];
+        const val = exchangeRates[code] || DEFAULT_EXCHANGE_RATES[code];
+        return (
+          '<div class="flex items-center justify-between gap-3 bg-stone-50 px-3 py-2 rounded-xl border border-stone-200">' +
+            '<label class="text-xs font-bold text-slate-800">1 ' + code + '（' + meta.name + ' ' + meta.symbol.trim() + '）＝</label>' +
+            '<div class="flex items-center gap-1.5">' +
+              '<input type="number" id="rate-input-' + code + '" step="0.001" min="0.001" required value="' + val + '" ' +
+                'class="w-24 px-2.5 py-1 text-right text-sm font-bold text-slate-900 rounded-lg border border-stone-300 bg-white focus:outline-none focus:border-amber-600" />' +
+              '<span class="text-xs font-semibold text-stone-500">TWD</span>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+      const modal = document.getElementById('exchange-rate-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeExchangeRateModal() {
+      const modal = document.getElementById('exchange-rate-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitExchangeRates(event) {
+      event.preventDefault();
+      Object.keys(CURRENCY_META).filter(k => k !== 'TWD').forEach(code => {
+        const el = document.getElementById('rate-input-' + code);
+        if (el) {
+          const parsed = parseFloat(el.value);
+          if (parsed > 0) exchangeRates[code] = parsed;
+        }
+      });
+      exchangeRates.TWD = 1;
+      saveState('更新了外幣換算匯率');
+      closeExchangeRateModal();
+      renderStages();
+      renderTransportSection();
+      renderSummaryAndSchedule();
+      showToast('已更新匯率，所有外幣預算已重新換算為台幣！');
+    }
+
+    function resetDefaultExchangeRates() {
+      exchangeRates = { ...DEFAULT_EXCHANGE_RATES };
+      saveState('恢復了預設匯率');
+      openExchangeRateModal();
+      renderStages();
+      renderTransportSection();
+      renderSummaryAndSchedule();
+      showToast('已恢復預設參考匯率');
+    }
+
+    function findHotelOptionByCode(code) {
+      for (let i = 0; i < STAGES.length; i++) {
+        const found = getStageAllOptions(STAGES[i]).find(o => o.code === code);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    function openHotelPriceModal(code) {
+      const opt = findHotelOptionByCode(code);
+      if (!opt) return;
+      const p = getHotelEffectivePricing(opt);
+      document.getElementById('hotel-price-code').value = code;
+      document.getElementById('hotel-price-modal-title').textContent = '💱 編輯 [' + code + '] 報價（多幣別）';
+      document.getElementById('hotel-price-currency').value = p.currency;
+      document.getElementById('hotel-price-min').value = p.origMin;
+      document.getElementById('hotel-price-max').value = p.origMax === p.origMin ? '' : p.origMax;
+      const clearBtn = document.getElementById('btn-clear-hotel-override');
+      clearBtn.style.visibility = hotelPriceOverrides[code] ? 'visible' : 'hidden';
+      updateHotelPriceModalPreview();
+      const modal = document.getElementById('hotel-price-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeHotelPriceModal() {
+      const modal = document.getElementById('hotel-price-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function updateHotelPriceModalPreview() {
+      const cur = document.getElementById('hotel-price-currency').value;
+      const minV = parseFloat(document.getElementById('hotel-price-min').value) || 0;
+      const maxRaw = document.getElementById('hotel-price-max').value.trim();
+      const maxV = maxRaw ? (parseFloat(maxRaw) || minV) : minV;
+      const el = document.getElementById('hotel-price-twd-preview');
+      if (cur === 'TWD' || minV <= 0) {
+        el.classList.add('hidden');
+        return;
+      }
+      const tMin = toTWD(Math.min(minV, maxV), cur);
+      const tMax = toTWD(Math.max(minV, maxV), cur);
+      el.textContent = '💱 依目前匯率 (1 ' + cur + ' = ' + exchangeRates[cur] + ' TWD) 換算每晚約：' +
+        (tMin === tMax ? formatTWD(tMin) : formatTWD(tMin) + ' – ' + formatTWD(tMax));
+      el.classList.remove('hidden');
+    }
+
+    function submitHotelPriceOverride(event) {
+      event.preventDefault();
+      const code = document.getElementById('hotel-price-code').value;
+      const cur = document.getElementById('hotel-price-currency').value;
+      const minV = parseFloat(document.getElementById('hotel-price-min').value) || 0;
+      const maxRaw = document.getElementById('hotel-price-max').value.trim();
+      const maxV = maxRaw ? (parseFloat(maxRaw) || minV) : minV;
+      hotelPriceOverrides[code] = {
+        currency: cur,
+        min: Math.min(minV, maxV),
+        max: Math.max(minV, maxV)
+      };
+      saveState('更新了 [' + code + '] 的 ' + cur + ' 報價');
+      closeHotelPriceModal();
+      renderStages();
+      renderSummaryAndSchedule();
+      showToast('已更新 [' + code + '] 報價並自動換算台幣');
+    }
+
+    function clearHotelPriceOverride() {
+      const code = document.getElementById('hotel-price-code').value;
+      delete hotelPriceOverrides[code];
+      saveState('恢復了 [' + code + '] 原始預估價');
+      closeHotelPriceModal();
+      renderStages();
+      renderSummaryAndSchedule();
+      showToast('已恢復 [' + code + '] 原始預估價格');
+    }
+
+    function updateCustomHotelPreview() {
+      const cur = document.getElementById('custom-currency').value;
+      const minV = parseFloat(document.getElementById('custom-min').value) || 0;
+      const maxRaw = document.getElementById('custom-max').value.trim();
+      const maxV = maxRaw ? (parseFloat(maxRaw) || minV) : minV;
+      const el = document.getElementById('custom-hotel-twd-preview');
+      if (cur === 'TWD' || minV <= 0) {
+        el.classList.add('hidden');
+        return;
+      }
+      const tMin = toTWD(Math.min(minV, maxV), cur);
+      const tMax = toTWD(Math.max(minV, maxV), cur);
+      el.textContent = '💱 換算台幣每晚約：' + (tMin === tMax ? formatTWD(tMin) : formatTWD(tMin) + ' – ' + formatTWD(tMax)) +
+        '（1 ' + cur + ' = ' + exchangeRates[cur] + ' TWD）';
+      el.classList.remove('hidden');
+    }
+
+    function updateTransportModalPreview() {
+      const cur = document.getElementById('transport-currency').value;
+      const val = parseFloat(document.getElementById('transport-cost').value) || 0;
+      const el = document.getElementById('transport-twd-preview');
+      if (cur === 'TWD' || val <= 0) {
+        el.classList.add('hidden');
+        return;
+      }
+      el.textContent = '💱 依目前匯率 (1 ' + cur + ' = ' + exchangeRates[cur] + ' TWD) 換算約：' + formatTWD(toTWD(val, cur));
+      el.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 預設組合與住宿選擇操作
+    // =========================================================================
+    function applyPreset(presetKey) {
+      if (!PRESETS[presetKey]) return;
+      selectedOptions = { ...PRESETS[presetKey] };
+      activePreset = presetKey;
+      const label = presetKey === 'value' ? '套用高 CP 值務實組合' : '套用交通零距離組合';
+      saveState(label);
+      updatePresetButtonStyles();
+      renderStages();
+      renderSummaryAndSchedule();
+      showToast('已' + label);
+    }
+
+    function clearAllSelections() {
+      selectedOptions = {};
+      activePreset = null;
+      saveState('清除了所有住宿選擇');
+      updatePresetButtonStyles();
+      renderStages();
+      renderSummaryAndSchedule();
+      showToast('已清除所有住宿選擇');
+    }
+
+    function selectOption(stageId, code) {
+      selectedOptions[stageId] = code;
+      activePreset = null;
+      const stage = STAGES.find(s => s.id === stageId);
+      saveState('選擇了 ' + (stage ? stage.city.split(' ')[0] : '') + ' [' + code + ']');
+      updatePresetButtonStyles();
+      renderStages();
+      renderSummaryAndSchedule();
+    }
+
+    // =========================================================================
+    // 渲染：各站住宿卡片
+    // =========================================================================
+    function renderStages() {
+      const container = document.getElementById('stages-container');
+      if (!container) return;
+
+      container.innerHTML = STAGES.map(stage => {
+        const allOptions = getStageAllOptions(stage);
+        const selectedCode = selectedOptions[stage.id];
+
+        const optionsHTML = allOptions.map(opt => {
+          const isSelected = selectedCode === opt.code;
+          const p = getHotelEffectivePricing(opt);
+          const subMin = p.twdMin * stage.nights;
+          const subMax = p.twdMax * stage.nights;
+          const mapsUrl = getGoogleMapsUrl(opt, stage.city);
+          const att = hotelAttachments[opt.code];
+          const cloudLink = hotelCloudLinks[opt.code];
+
+          const cardClass = isSelected
+            ? 'border-terracotta-600 bg-terracotta-50/40 ring-1 ring-terracotta-600'
+            : 'border-stone-200 bg-white hover:border-stone-300 hover:bg-stone-50/50';
+
+          const priceDisplay = p.twdMin === p.twdMax
+            ? formatTWD(p.twdMin)
+            : formatTWD(p.twdMin) + ' – ' + formatTWD(p.twdMax);
+
+          const subtotalDisplay = subMin === subMax
+            ? formatTWD(subMin)
+            : formatTWD(subMin) + ' – ' + formatTWD(subMax);
+
+          const origPriceBadge = p.currency !== 'TWD'
+            ? '<div class="text-[11px] font-semibold text-amber-700 mt-0.5">原幣：' +
+              (p.origMin === p.origMax
+                ? formatOrigCurrency(p.origMin, p.currency)
+                : formatOrigCurrency(p.origMin, p.currency) + '–' + formatOrigCurrency(p.origMax, p.currency)) +
+              '/晚</div>'
+            : '';
+
+          const editPriceBtn = '<button type="button" onclick="event.stopPropagation(); openHotelPriceModal(\'' + escapeHtml(opt.code) + '\')" ' +
+            'class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-medium transition-colors cursor-pointer">' +
+            '<span>💱 ' + (p.isOverridden ? '已改價' : '自訂幣別/報價') + '</span></button>';
+
+          const cloudLinkHtml = (cloudLink && cloudLink.url)
+            ? '<a href="' + escapeHtml(cloudLink.url) + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" ' +
+              'class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold transition-colors">' +
+              '<span>☁️ 開啟雲端單據</span></a>' +
+              '<button type="button" onclick="event.stopPropagation(); openHotelCloudLinkModal(\'' + escapeHtml(opt.code) + '\')" ' +
+              'class="inline-flex items-center px-1.5 py-1 rounded-lg text-stone-400 hover:text-slate-700 cursor-pointer" title="編輯雲端單據連結">✏️</button>'
+            : '<button type="button" onclick="event.stopPropagation(); openHotelCloudLinkModal(\'' + escapeHtml(opt.code) + '\')" ' +
+              'class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50/60 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/70 font-medium transition-colors cursor-pointer">' +
+              '<span>🔗 雲端單據</span></button>';
+
+          const attachHtml = att
+            ? '<button type="button" onclick="event.stopPropagation(); viewHotelAttachment(\'' + escapeHtml(opt.code) + '\')" ' +
+              'class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-slate-700 font-medium cursor-pointer">' +
+              '<span>📎 ' + escapeHtml(att.name) + '</span></button>' +
+              '<button type="button" onclick="event.stopPropagation(); removeHotelAttachment(\'' + escapeHtml(opt.code) + '\')" ' +
+              'class="inline-flex items-center px-1 py-1 rounded-lg text-stone-400 hover:text-rose-600 cursor-pointer" title="移除本機單據">✕</button>'
+            : '<button type="button" onclick="event.stopPropagation(); triggerQuickHotelUpload(\'' + escapeHtml(opt.code) + '\')" ' +
+              'class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-stone-100 hover:bg-stone-200/70 text-stone-600 font-medium transition-colors cursor-pointer">' +
+              '<span>📎 本機檔案</span></button>';
+
+          const deleteCustomHtml = opt.isCustom
+            ? '<button type="button" onclick="event.stopPropagation(); deleteCustomHotel(\'' + stage.id + '\', \'' + escapeHtml(opt.code) + '\')" ' +
+              'class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-rose-600 hover:bg-rose-50 font-medium cursor-pointer">🗑️ 刪除</button>'
+            : '';
+
+          const noteLines = [];
+          if (cloudLink && cloudLink.note) noteLines.push('☁️ 單據備註：' + escapeHtml(cloudLink.note));
+          if (att && att.note) noteLines.push('📎 本機備註：' + escapeHtml(att.note));
+          const notesHtml = noteLines.length > 0
+            ? '<div class="mt-1.5 text-[11px] text-emerald-700 font-medium">' + noteLines.join(' ｜ ') + '</div>'
+            : '';
+
+          return (
+            '<div onclick="selectOption(\'' + stage.id + '\', \'' + escapeHtml(opt.code) + '\')" ' +
+              'class="p-4 rounded-xl border transition-all cursor-pointer ' + cardClass + '">' +
+              '<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">' +
+                '<div class="flex items-start gap-3 flex-1 min-w-0">' +
+                  '<div class="mt-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ' +
+                    (isSelected ? 'border-terracotta-600 bg-terracotta-600' : 'border-stone-300 bg-white') + '">' +
+                    (isSelected ? '<div class="w-2 h-2 rounded-full bg-white"></div>' : '') +
+                  '</div>' +
+                  '<div class="min-w-0 flex-1">' +
+                    '<div class="flex flex-wrap items-center gap-1.5">' +
+                      '<span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-900 text-white">' + escapeHtml(opt.code) + '</span>' +
+                      (opt.tag ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200/80">' + escapeHtml(opt.tag) + '</span>' : '') +
+                      (opt.isCustom ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">手動新增</span>' : '') +
+                    '</div>' +
+                    '<h4 class="font-bold text-slate-900 text-sm sm:text-base mt-1">' + escapeHtml(opt.name) + '</h4>' +
+                    '<p class="text-xs text-stone-600 mt-1">📍 <strong>交通位置：</strong>' + escapeHtml(opt.transitLocation) + '</p>' +
+                    '<p class="text-xs text-stone-500 mt-0.5">🛏️ <strong>6 人房型：</strong>' + escapeHtml(opt.roomConfig) + '</p>' +
+                    '<div class="flex flex-wrap items-center gap-2 mt-2.5 text-xs">' +
+                      '<a href="' + escapeHtml(mapsUrl) + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" ' +
+                        'class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-semibold transition-colors">' +
+                        '<span>🗺️ Google Maps 定位</span>' +
+                      '</a>' +
+                      editPriceBtn +
+                      cloudLinkHtml +
+                      attachHtml +
+                      deleteCustomHtml +
+                    '</div>' +
+                    notesHtml +
+                  '</div>' +
+                '</div>' +
+                '<div class="sm:text-right shrink-0 pl-8 sm:pl-0 border-t sm:border-t-0 border-stone-100 pt-2 sm:pt-0">' +
+                  '<div class="text-[11px] text-stone-500">6 人每晚預估 (台幣)</div>' +
+                  '<div class="font-bold text-slate-900 text-sm">' + priceDisplay + '</div>' +
+                  origPriceBadge +
+                  (stage.nights > 1
+                    ? '<div class="text-[11px] text-terracotta-700 font-semibold mt-0.5">' + stage.nights + ' 晚小計：' + subtotalDisplay + '</div>'
+                    : '') +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        return (
+          '<div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">' +
+            '<div class="px-5 py-3.5 bg-stone-50/90 border-b border-stone-200 flex flex-wrap items-center justify-between gap-2">' +
+              '<div class="flex flex-wrap items-center gap-2">' +
+                '<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-navy-800 text-white">' + stage.dayBadge + '</span>' +
+                '<h3 class="font-serif font-bold text-base sm:text-lg text-slate-900">' + escapeHtml(stage.city) + '</h3>' +
+              '</div>' +
+              '<div class="flex items-center gap-2 text-xs">' +
+                '<span class="font-semibold text-slate-700">' + escapeHtml(stage.dateRange) + '</span>' +
+                '<span class="px-2 py-0.5 rounded-full bg-terracotta-50 text-terracotta-700 font-bold border border-terracotta-100">' + stage.nights + ' 晚</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="p-4 sm:p-5 space-y-3">' +
+              '<div class="text-xs text-stone-600 bg-ivory px-3.5 py-2 rounded-xl border border-stone-200/70">💡 ' + escapeHtml(stage.tip) + '</div>' +
+              '<div class="space-y-2.5">' + optionsHTML + '</div>' +
+              '<div class="pt-1">' +
+                '<button type="button" onclick="openCustomHotelModal(\'' + stage.id + '\')" ' +
+                  'class="w-full py-2 px-3 rounded-xl border border-dashed border-stone-300 hover:border-terracotta-600 hover:bg-terracotta-50/30 text-xs font-semibold text-stone-600 hover:text-terracotta-700 transition-colors cursor-pointer">' +
+                  '＋ 新增「' + escapeHtml(stage.city.split(' ')[0]) + '」自訂飯店 / 公寓選項' +
+                '</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    // =========================================================================
+    // 飯店雲端單據網址 Modal
+    // =========================================================================
+    function openHotelCloudLinkModal(code) {
+      document.getElementById('hotel-cloud-code').value = code;
+      document.getElementById('hotel-cloud-modal-title').textContent = '🔗 設定 [' + code + '] 雲端單據連結';
+      const existing = hotelCloudLinks[code] || {};
+      document.getElementById('hotel-cloud-url-input').value = existing.url || '';
+      document.getElementById('hotel-cloud-note-input').value = existing.note || '';
+      const modal = document.getElementById('hotel-cloud-link-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeHotelCloudLinkModal() {
+      const modal = document.getElementById('hotel-cloud-link-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitHotelCloudLink(event) {
+      event.preventDefault();
+      const code = document.getElementById('hotel-cloud-code').value;
+      const url = document.getElementById('hotel-cloud-url-input').value.trim();
+      const note = document.getElementById('hotel-cloud-note-input').value.trim();
+      if (url) {
+        hotelCloudLinks[code] = { url: url, note: note };
+        saveState('更新了 [' + code + '] 雲端單據連結');
+        showToast('已儲存並同步 [' + code + '] 雲端單據連結');
+      } else {
+        delete hotelCloudLinks[code];
+        saveState('移除了 [' + code + '] 雲端單據連結');
+        showToast('已移除 [' + code + '] 雲端單據連結');
+      }
+      closeHotelCloudLinkModal();
+      renderStages();
+    }
+
+    // =========================================================================
+    // 手動新增 / 刪除自訂飯店
+    // =========================================================================
+    function openCustomHotelModal(stageId) {
+      const stage = STAGES.find(s => s.id === stageId);
+      if (!stage) return;
+      document.getElementById('custom-hotel-form').reset();
+      document.getElementById('custom-stage-id').value = stageId;
+      document.getElementById('custom-currency').value = 'TWD';
+      document.getElementById('custom-hotel-twd-preview').classList.add('hidden');
+      document.getElementById('custom-modal-title').textContent = '新增「' + stage.city + '」自訂飯店 / 公寓';
+      const modal = document.getElementById('custom-hotel-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCustomHotelModal() {
+      const modal = document.getElementById('custom-hotel-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function submitCustomHotel(event) {
+      event.preventDefault();
+      const stageId = document.getElementById('custom-stage-id').value;
+      const stage = STAGES.find(s => s.id === stageId);
+      if (!stage) return;
+
+      const name = document.getElementById('custom-name').value.trim();
+      const tag = document.getElementById('custom-tag').value.trim();
+      const roomConfig = document.getElementById('custom-room').value.trim();
+      const transitLocation = document.getElementById('custom-transit').value.trim();
+      const currency = document.getElementById('custom-currency').value || 'TWD';
+      const minVal = parseFloat(document.getElementById('custom-min').value) || 0;
+      const maxInput = document.getElementById('custom-max').value.trim();
+      const maxVal = maxInput ? (parseFloat(maxInput) || minVal) : minVal;
+      const mapUrl = document.getElementById('custom-map-url').value.trim();
+      const cloudUrl = document.getElementById('custom-hotel-cloud-url').value.trim();
+      const attachNote = document.getElementById('custom-hotel-attach-note').value.trim();
+      const file = document.getElementById('custom-hotel-file').files[0];
+
+      if (!customHotelsByStage[stageId]) customHotelsByStage[stageId] = [];
+      const prefix = stage.dayBadge.split('–')[0];
+      const newCode = prefix + '-自訂' + (customHotelsByStage[stageId].length + 1);
+
+      if (cloudUrl) {
+        hotelCloudLinks[newCode] = { url: cloudUrl, note: attachNote };
+      }
+
+      if (file) {
+        try {
+          hotelAttachments[newCode] = await readFileAsAttachment(file, attachNote);
+        } catch (err) {
+          showToast(err.message);
+          return;
+        }
+      }
+
+      const oMin = Math.min(minVal, maxVal);
+      const oMax = Math.max(minVal, maxVal);
+      customHotelsByStage[stageId].push({
+        code: newCode,
+        name: name,
+        tag: tag,
+        transitLocation: transitLocation,
+        roomConfig: roomConfig,
+        currency: currency,
+        origMin: oMin,
+        origMax: oMax,
+        perNightMin: toTWD(oMin, currency),
+        perNightMax: toTWD(oMax, currency),
+        mapUrl: mapUrl,
+        isCustom: true
+      });
+
+      selectedOptions[stageId] = newCode;
+      activePreset = null;
+      saveState('新增了自訂飯店「' + name + '」');
+      closeCustomHotelModal();
+      updatePresetButtonStyles();
+      renderStages();
+      renderSummaryAndSchedule();
+      showToast('已新增並同步「' + name + '」');
+    }
+
+    function deleteCustomHotel(stageId, code) {
+      if (!customHotelsByStage[stageId]) return;
+      customHotelsByStage[stageId] = customHotelsByStage[stageId].filter(o => o.code !== code);
+      if (selectedOptions[stageId] === code) delete selectedOptions[stageId];
+      delete hotelAttachments[code];
+      delete hotelCloudLinks[code];
+      delete hotelPriceOverrides[code];
+      saveState('刪除了自訂飯店 [' + code + ']');
+      renderStages();
+      renderSummaryAndSchedule();
+      showToast('已刪除自訂飯店 [' + code + ']');
+    }
+
+    // =========================================================================
+    // 交通與航班管理
+    // =========================================================================
+    function getTransportTotal() {
+      return transportItems.reduce((sum, item) => sum + getTransportEffectiveTWD(item), 0);
+    }
+
+    function renderTransportSection() {
+      const container = document.getElementById('transport-list');
+      const subtotalEl = document.getElementById('transport-section-subtotal');
+      if (!container) return;
+
+      if (subtotalEl) subtotalEl.textContent = formatTWD(getTransportTotal());
+
+      if (transportItems.length === 0) {
+        container.innerHTML = '<div class="p-6 text-center text-sm text-stone-400">目前沒有交通項目，請點擊右上角「＋ 新增交通 / 航班項目」。</div>';
+        return;
+      }
+
+      container.innerHTML = transportItems.map(item => {
+        const cur = item.currency || 'TWD';
+        const origVal = item.origCost !== undefined ? Number(item.origCost) : (Number(item.costGroup) || 0);
+        const twdVal = getTransportEffectiveTWD(item);
+        const perPerson = Math.round(twdVal / GROUP_SIZE);
+        const att = item.attachment;
+        const cloudBtn = item.cloudUrl
+          ? '<a href="' + escapeHtml(item.cloudUrl) + '" target="_blank" rel="noopener noreferrer" ' +
+            'class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200">' +
+            '☁️ 雲端憑證</a>'
+          : '';
+        const attBtn = att
+          ? '<button type="button" onclick="viewTransportAttachment(\'' + item.id + '\')" ' +
+            'class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 cursor-pointer">' +
+            '📎 ' + escapeHtml(att.name) + '</button>'
+          : '';
+        const attNote = (att && att.note)
+          ? '<div class="text-[11px] text-sky-700 font-medium">📝 單據備註：' + escapeHtml(att.note) + '</div>'
+          : '';
+        const convertedLine = cur !== 'TWD'
+          ? '<div class="text-[11px] font-bold text-amber-700 mt-0.5">≈ ' + formatTWD(twdVal) + '（人均 ' + formatTWD(perPerson) + '）</div>'
+          : '<div class="text-[11px] text-stone-400 mt-0.5">人均約 ' + formatTWD(perPerson) + '</div>';
+
+        return (
+          '<div class="p-4 hover:bg-stone-50/70 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+            '<div class="space-y-1 min-w-0 flex-1">' +
+              '<div class="flex flex-wrap items-center gap-1.5">' +
+                '<span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-800">' + escapeHtml(item.date) + '</span>' +
+                '<span class="text-xs font-semibold px-2 py-0.5 rounded bg-terracotta-50 text-terracotta-700 border border-terracotta-100">' + escapeHtml(item.mode) + '</span>' +
+                (item.note ? '<span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200/70">' + escapeHtml(item.note) + '</span>' : '') +
+                cloudBtn +
+                attBtn +
+              '</div>' +
+              '<div class="font-bold text-sm text-slate-900">' + escapeHtml(item.route) + '</div>' +
+              '<div class="text-xs text-stone-600">' + escapeHtml(item.flightInfo) + '</div>' +
+              attNote +
+            '</div>' +
+            '<div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">' +
+              '<div class="text-right">' +
+                '<div class="flex items-center gap-1">' +
+                  '<select onchange="updateTransportCurrencyInline(\'' + item.id + '\', this.value)" ' +
+                    'class="px-1.5 py-1 text-xs font-bold text-slate-700 rounded-lg border border-stone-300 bg-stone-50 focus:outline-none focus:border-terracotta-600 cursor-pointer">' +
+                    getCurrencyOptionsHtml(cur) +
+                  '</select>' +
+                  '<input type="number" min="0" step="any" value="' + origVal + '" ' +
+                    'onchange="updateTransportCostInline(\'' + item.id + '\', this.value)" ' +
+                    'class="w-24 sm:w-28 px-2.5 py-1 text-right text-sm font-bold text-slate-900 rounded-lg border border-stone-300 focus:outline-none focus:border-terracotta-600 bg-white" />' +
+                '</div>' +
+                convertedLine +
+              '</div>' +
+              '<div class="flex items-center gap-1">' +
+                '<button type="button" onclick="openTransportModal(\'' + item.id + '\')" title="編輯或設定憑證連結" ' +
+                  'class="p-2 rounded-lg text-stone-500 hover:text-slate-900 hover:bg-stone-100 cursor-pointer">✏️</button>' +
+                '<button type="button" onclick="deleteTransportItem(\'' + item.id + '\')" title="刪除此項目" ' +
+                  'class="p-2 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer">🗑️</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function updateTransportCostInline(id, newVal) {
+      const item = transportItems.find(t => t.id === id);
+      if (!item) return;
+      const val = Math.max(0, parseFloat(newVal) || 0);
+      item.origCost = val;
+      item.costGroup = toTWD(val, item.currency || 'TWD');
+      saveState('調整了「' + item.route.slice(0, 12) + '」費用');
+      renderTransportSection();
+      renderSummaryAndSchedule();
+    }
+
+    function updateTransportCurrencyInline(id, newCur) {
+      const item = transportItems.find(t => t.id === id);
+      if (!item) return;
+      const origVal = item.origCost !== undefined ? Number(item.origCost) : (Number(item.costGroup) || 0);
+      item.currency = newCur;
+      item.origCost = origVal;
+      item.costGroup = toTWD(origVal, newCur);
+      saveState('切換了「' + item.route.slice(0, 12) + '」幣別為 ' + newCur);
+      renderTransportSection();
+      renderSummaryAndSchedule();
+    }
+
+    function deleteTransportItem(id) {
+      const target = transportItems.find(t => t.id === id);
+      transportItems = transportItems.filter(t => t.id !== id);
+      saveState('刪除了交通項目' + (target ? '「' + target.route.slice(0, 12) + '」' : ''));
+      renderTransportSection();
+      renderSummaryAndSchedule();
+      showToast('已刪除該筆交通項目');
+    }
+
+    function resetTransportItems() {
+      transportItems = DEFAULT_TRANSPORT_ITEMS.map(item => ({ ...item }));
+      saveState('重置了 13 段初始交通預估');
+      renderTransportSection();
+      renderSummaryAndSchedule();
+      showToast('已恢復 13 段初始交通預估');
+    }
+
+    function openTransportModal(editId) {
+      const modal = document.getElementById('transport-modal');
+      const form = document.getElementById('transport-form');
+      const titleEl = document.getElementById('transport-modal-title');
+      const existingBox = document.getElementById('transport-existing-attachment');
+      const existingName = document.getElementById('transport-existing-filename');
+
+      form.reset();
+      editingTransportAttachment = null;
+      existingBox.classList.add('hidden');
+      existingBox.classList.remove('flex');
+      document.getElementById('transport-twd-preview').classList.add('hidden');
+
+      if (editId) {
+        const item = transportItems.find(t => t.id === editId);
+        if (!item) return;
+        titleEl.textContent = '編輯交通 / 航班項目';
+        document.getElementById('transport-edit-id').value = item.id;
+        document.getElementById('transport-date').value = item.date;
+        document.getElementById('transport-mode').value = item.mode;
+        document.getElementById('transport-route').value = item.route;
+        document.getElementById('transport-flight-info').value = item.flightInfo;
+        document.getElementById('transport-currency').value = item.currency || 'TWD';
+        document.getElementById('transport-cost').value = item.origCost !== undefined ? item.origCost : item.costGroup;
+        document.getElementById('transport-note').value = item.note || '';
+        document.getElementById('transport-cloud-url').value = item.cloudUrl || '';
+        updateTransportModalPreview();
+        if (item.attachment) {
+          editingTransportAttachment = { ...item.attachment };
+          document.getElementById('transport-attach-note').value = item.attachment.note || '';
+          existingName.textContent = '已附加：' + item.attachment.name;
+          existingBox.classList.remove('hidden');
+          existingBox.classList.add('flex');
+        }
+      } else {
+        titleEl.textContent = '新增交通 / 航班項目';
+        document.getElementById('transport-edit-id').value = '';
+        document.getElementById('transport-currency').value = 'TWD';
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function clearTransportExistingAttachment() {
+      editingTransportAttachment = null;
+      const existingBox = document.getElementById('transport-existing-attachment');
+      existingBox.classList.add('hidden');
+      existingBox.classList.remove('flex');
+      showToast('已標記移除附件，儲存後生效');
+    }
+
+    function closeTransportModal() {
+      const modal = document.getElementById('transport-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function submitTransportForm(event) {
+      event.preventDefault();
+      const editId = document.getElementById('transport-edit-id').value.trim();
+      const date = document.getElementById('transport-date').value.trim();
+      const mode = document.getElementById('transport-mode').value;
+      const route = document.getElementById('transport-route').value.trim();
+      const flightInfo = document.getElementById('transport-flight-info').value.trim();
+      const currency = document.getElementById('transport-currency').value || 'TWD';
+      const origCost = Math.max(0, parseFloat(document.getElementById('transport-cost').value) || 0);
+      const costGroup = toTWD(origCost, currency);
+      const note = document.getElementById('transport-note').value.trim();
+      const cloudUrl = document.getElementById('transport-cloud-url').value.trim();
+      const attachNote = document.getElementById('transport-attach-note').value.trim();
+      const newFile = document.getElementById('transport-file').files[0];
+
+      let finalAttachment = editingTransportAttachment;
+      if (newFile) {
+        try {
+          finalAttachment = await readFileAsAttachment(newFile, attachNote);
+        } catch (err) {
+          showToast(err.message);
+          return;
+        }
+      } else if (finalAttachment) {
+        finalAttachment.note = attachNote;
+      }
+
+      if (editId) {
+        const idx = transportItems.findIndex(t => t.id === editId);
+        if (idx !== -1) {
+          transportItems[idx] = {
+            ...transportItems[idx],
+            date: date, mode: mode, route: route, flightInfo: flightInfo,
+            currency: currency, origCost: origCost, costGroup: costGroup,
+            note: note, cloudUrl: cloudUrl, attachment: finalAttachment
+          };
+        }
+        saveState('更新了交通「' + route.slice(0, 12) + '」');
+        showToast('已更新並同步「' + route + '」');
+      } else {
+        transportItems.push({
+          id: 'tr-' + Date.now(),
+          date: date, mode: mode, route: route, flightInfo: flightInfo,
+          currency: currency, origCost: origCost, costGroup: costGroup,
+          note: note, cloudUrl: cloudUrl, attachment: finalAttachment
+        });
+        saveState('新增了交通「' + route.slice(0, 12) + '」');
+        showToast('已新增並同步「' + route + '」');
+      }
+
+      closeTransportModal();
+      renderTransportSection();
+      renderSummaryAndSchedule();
+    }
+
+    // =========================================================================
+    // 本機附件上傳、預覽與 JSON 備份還原
+    // =========================================================================
+    function readFileAsAttachment(file, noteText) {
+      return new Promise((resolve, reject) => {
+        if (!file) { resolve(null); return; }
+        if (file.size > MAX_ATTACHMENT_BYTES) {
+          reject(new Error('單一附件大小不可超過 1.8MB，建議改放 Google Drive 並貼上雲端單據連結'));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          resolve({
+            name: file.name,
+            type: file.type || 'application/octet-stream',
+            dataUrl: reader.result,
+            note: (noteText || '').trim()
+          });
+        };
+        reader.onerror = () => reject(new Error('檔案讀取失敗，請重試'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function openAttachmentGuideModal() {
+      const modal = document.getElementById('attachment-guide-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAttachmentGuideModal() {
+      const modal = document.getElementById('attachment-guide-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function viewAttachmentObj(att) {
+      if (!att || !att.dataUrl) return;
+      const modal = document.getElementById('attachment-viewer-modal');
+      document.getElementById('viewer-file-name').textContent = '📎 ' + att.name;
+      document.getElementById('viewer-file-note').textContent = att.note ? ('備註：' + att.note) : '無備註';
+      const dlBtn = document.getElementById('viewer-download-btn');
+      dlBtn.href = att.dataUrl;
+      dlBtn.download = att.name || 'attachment';
+
+      const area = document.getElementById('viewer-content-area');
+      if (att.type && att.type.indexOf('image/') === 0) {
+        area.innerHTML = '<img src="' + att.dataUrl + '" alt="' + escapeHtml(att.name) + '" class="max-w-full max-h-[70vh] rounded-lg shadow object-contain" />';
+      } else if (att.type === 'application/pdf' || (att.name && att.name.toLowerCase().endsWith('.pdf'))) {
+        area.innerHTML = '<iframe src="' + att.dataUrl + '" class="w-full h-[70vh] rounded-lg border border-stone-300 bg-white"></iframe>';
+      } else {
+        area.innerHTML = '<div class="text-center p-8 bg-white rounded-xl border border-stone-200"><p class="text-sm font-bold">此格式不支援線上預覽，請點擊右上角「下載檔案」。</p></div>';
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAttachmentViewer() {
+      const modal = document.getElementById('attachment-viewer-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function viewTransportAttachment(id) {
+      const item = transportItems.find(t => t.id === id);
+      if (item && item.attachment) viewAttachmentObj(item.attachment);
+    }
+
+    function viewHotelAttachment(code) {
+      if (hotelAttachments[code]) viewAttachmentObj(hotelAttachments[code]);
+    }
+
+    function triggerQuickHotelUpload(code) {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.pdf,.png,.jpg,.jpeg,.webp';
+      input.onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          hotelAttachments[code] = await readFileAsAttachment(file, '');
+          saveLocalOnly();
+          renderStages();
+          showToast('已為 [' + code + '] 上傳本機單據「' + file.name + '」');
+        } catch (err) {
+          showToast(err.message);
+        }
+      };
+      input.click();
+    }
+
+    function removeHotelAttachment(code) {
+      delete hotelAttachments[code];
+      saveLocalOnly();
+      renderStages();
+      showToast('已移除 [' + code + '] 的本機單據');
+    }
+
+    function exportFullBackupJSON() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        roomCode: currentRoomCode,
+        selectedOptions: selectedOptions,
+        customHotelsByStage: customHotelsByStage,
+        transportItems: transportItems,
+        hotelCloudLinks: hotelCloudLinks,
+        hotelAttachments: hotelAttachments,
+        exchangeRates: exchangeRates,
+        hotelPriceOverrides: hotelPriceOverrides
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '2027歐洲16天預算備份_' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已匯出完整 JSON 備份檔');
+    }
+
+    function importFullBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (data.selectedOptions) selectedOptions = data.selectedOptions;
+          if (data.customHotelsByStage) customHotelsByStage = data.customHotelsByStage;
+          if (Array.isArray(data.transportItems)) transportItems = data.transportItems;
+          if (data.hotelCloudLinks) hotelCloudLinks = data.hotelCloudLinks;
+          if (data.hotelAttachments) hotelAttachments = data.hotelAttachments;
+          if (data.exchangeRates) exchangeRates = { ...DEFAULT_EXCHANGE_RATES, ...data.exchangeRates, TWD: 1 };
+          if (data.hotelPriceOverrides) hotelPriceOverrides = data.hotelPriceOverrides;
+          activePreset = null;
+          saveState('匯入了 JSON 備份還原資料');
+          updatePresetButtonStyles();
+          renderTransportSection();
+          renderStages();
+          renderSummaryAndSchedule();
+          closeAttachmentGuideModal();
+          showToast('已成功還原備份資料並同步！');
+        } catch (err) {
+          showToast('匯入失敗：JSON 格式錯誤');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 即時預算計算與 16 天對照表渲染
+    // =========================================================================
+    function computeBudgetTotals() {
+      let selectedCount = 0;
+      let hotelMin = 0;
+      let hotelMax = 0;
+
+      STAGES.forEach(stage => {
+        const opt = getSelectedOptionForStage(stage);
+        if (opt) {
+          const p = getHotelEffectivePricing(opt);
+          selectedCount += 1;
+          hotelMin += p.twdMin * stage.nights;
+          hotelMax += p.twdMax * stage.nights;
+        }
+      });
+
+      const hotelAvg = Math.round((hotelMin + hotelMax) / 2);
+      const transportTotal = getTransportTotal();
+      const includeTransport = document.getElementById('toggle-include-transport')?.checked ?? true;
+      const grandMin = hotelMin + (includeTransport ? transportTotal : 0);
+      const grandMax = hotelMax + (includeTransport ? transportTotal : 0);
+      const grandAvg = hotelAvg + (includeTransport ? transportTotal : 0);
+
+      return {
+        selectedCount: selectedCount,
+        hotelMin: hotelMin,
+        hotelMax: hotelMax,
+        hotelAvg: hotelAvg,
+        transportTotal: transportTotal,
+        includeTransport: includeTransport,
+        grandMin: grandMin,
+        grandMax: grandMax,
+        grandAvg: grandAvg
+      };
+    }
+
+    function renderSummaryAndSchedule() {
+      const b = computeBudgetTotals();
+
+      document.getElementById('selection-progress-badge').textContent = b.selectedCount + ' / ' + STAGES.length + ' 站已選';
+      document.getElementById('summary-hotel-range').textContent =
+        b.hotelMin === b.hotelMax ? formatTWD(b.hotelMin) : formatTWD(b.hotelMin) + ' – ' + formatTWD(b.hotelMax);
+      document.getElementById('summary-hotel-per-person').textContent = formatTWD(b.hotelAvg / GROUP_SIZE);
+      document.getElementById('summary-hotel-per-night').textContent = formatTWD(b.hotelAvg / GROUP_SIZE / 14);
+
+      document.getElementById('summary-transport-total').textContent = formatTWD(b.transportTotal);
+      document.getElementById('summary-transport-per-person').textContent = formatTWD(b.transportTotal / GROUP_SIZE);
+
+      document.getElementById('grand-total-label').textContent = b.includeTransport
+        ? '住宿＋交通預估總計（6 人）'
+        : '僅住宿預估總計（6 人）';
+      document.getElementById('summary-grand-total').textContent =
+        b.grandMin === b.grandMax ? formatTWD(b.grandMin) : formatTWD(b.grandMin) + ' – ' + formatTWD(b.grandMax);
+      document.getElementById('summary-grand-per-person').textContent = formatTWD(b.grandAvg / GROUP_SIZE);
+
+      const tbody = document.getElementById('schedule-table-body');
+      if (!tbody) return;
+
+      let rowsHtml = '';
+      STAGES.forEach(stage => {
+        const opt = getSelectedOptionForStage(stage);
+        stage.days.forEach((d, idx) => {
+          const stayNote = stage.nights > 1 ? '（第 ' + (idx + 1) + '/' + stage.nights + ' 晚）' : '';
+          if (opt) {
+            const p = getHotelEffectivePricing(opt);
+            const mapsUrl = getGoogleMapsUrl(opt, stage.city);
+            const nightlyText = p.twdMin === p.twdMax
+              ? formatTWD(p.twdMin)
+              : formatTWD(p.twdMin) + ' – ' + formatTWD(p.twdMax);
+            const origSub = p.currency !== 'TWD'
+              ? '<div class="text-[10px] text-amber-700">' +
+                (p.origMin === p.origMax ? formatOrigCurrency(p.origMin, p.currency) : formatOrigCurrency(p.origMin, p.currency) + '–' + formatOrigCurrency(p.origMax, p.currency)) +
+                '</div>'
+              : '';
+            rowsHtml +=
+              '<tr class="hover:bg-stone-50/70">' +
+                '<td class="py-2.5 px-3 font-bold text-slate-800 whitespace-nowrap">' + d.day + ' · ' + d.date + '</td>' +
+                '<td class="py-2.5 px-3 whitespace-nowrap text-slate-700">' + escapeHtml(stage.city.split(' ')[0]) + '<span class="text-[11px] text-stone-400">' + stayNote + '</span></td>' +
+                '<td class="py-2.5 px-3">' +
+                  '<div class="font-bold text-slate-900">[' + escapeHtml(opt.code) + '] ' + escapeHtml(opt.name) +
+                    ' <a href="' + escapeHtml(mapsUrl) + '" target="_blank" rel="noopener noreferrer" class="text-[11px] text-sky-600 hover:underline font-medium">🗺️地圖</a>' +
+                  '</div>' +
+                  '<div class="text-[11px] text-stone-500 mt-0.5">' + escapeHtml(opt.transitLocation) + '</div>' +
+                '</td>' +
+                '<td class="py-2.5 px-3 text-xs text-stone-600 whitespace-nowrap">' + escapeHtml(opt.roomConfig) + '</td>' +
+                '<td class="py-2.5 px-3 text-right font-semibold text-slate-900 whitespace-nowrap">' + nightlyText + origSub + '</td>' +
+              '</tr>';
+          } else {
+            rowsHtml +=
+              '<tr class="bg-amber-50/30">' +
+                '<td class="py-2.5 px-3 font-bold text-slate-800 whitespace-nowrap">' + d.day + ' · ' + d.date + '</td>' +
+                '<td class="py-2.5 px-3 whitespace-nowrap text-slate-700">' + escapeHtml(stage.city.split(' ')[0]) + '</td>' +
+                '<td colspan="3" class="py-2.5 px-3 text-xs text-amber-700 font-medium">尚未選擇該站飯店</td>' +
+              '</tr>';
+          }
+        });
+      });
+
+      rowsHtml +=
+        '<tr class="bg-stone-50/70">' +
+          '<td class="py-2.5 px-3 font-bold text-slate-800 whitespace-nowrap">D15 · 6/25 (五)</td>' +
+          '<td class="py-2.5 px-3 whitespace-nowrap text-slate-700">返程航班</td>' +
+          '<td class="py-2.5 px-3 text-xs text-stone-600">✈️ 夜宿機上（米蘭 MXP → 哥本哈根 CPH → 東京 HND）</td>' +
+          '<td class="py-2.5 px-3 text-xs text-stone-400">—</td>' +
+          '<td class="py-2.5 px-3 text-right text-xs text-stone-400">—</td>' +
+        '</tr>' +
+        '<tr class="bg-stone-50/70">' +
+          '<td class="py-2.5 px-3 font-bold text-slate-800 whitespace-nowrap">D16 · 6/26 (六)</td>' +
+          '<td class="py-2.5 px-3 whitespace-nowrap text-slate-700">台北</td>' +
+          '<td class="py-2.5 px-3 text-xs text-stone-600">🏠 15:05 抵達台北松山機場，平安回家</td>' +
+          '<td class="py-2.5 px-3 text-xs text-stone-400">—</td>' +
+          '<td class="py-2.5 px-3 text-right text-xs text-stone-400">—</td>' +
+        '</tr>';
+
+      tbody.innerHTML = rowsHtml;
+    }
+
+    // =========================================================================
+    // 複製 LINE / Markdown 清單
+    // =========================================================================
+    function copySummaryToClipboard() {
+      const b = computeBudgetTotals();
+      const lines = [
+        '【2027 歐洲 16 天（6/11–6/26 · 6 人）住宿與交通預算總表】',
+        '🔑 團隊同步代碼：' + currentRoomCode,
+        '',
+        '🏨 一、14 晚住宿選擇：'
+      ];
+
+      STAGES.forEach(stage => {
+        const opt = getSelectedOptionForStage(stage);
+        if (opt) {
+          const p = getHotelEffectivePricing(opt);
+          const subMin = p.twdMin * stage.nights;
+          const subMax = p.twdMax * stage.nights;
+          const subStr = subMin === subMax ? formatTWD(subMin) : formatTWD(subMin) + '–' + formatTWD(subMax);
+          const origInfo = p.currency !== 'TWD'
+            ? '（原幣 ' + formatOrigCurrency(p.origMin * stage.nights, p.currency) + '）'
+            : '';
+          const cLink = hotelCloudLinks[opt.code];
+          lines.push(
+            '• ' + stage.dayBadge + ' ' + stage.city + ' (' + stage.dateRange + ', ' + stage.nights + '晚)：' +
+            '[' + opt.code + '] ' + opt.name + '｜' + opt.roomConfig + '｜6人小計 ' + subStr + origInfo +
+            '\n  位置：' + opt.transitLocation +
+            '\n  地圖：' + getGoogleMapsUrl(opt, stage.city) +
+            (cLink && cLink.url ? ('\n  單據：' + cLink.url) : '')
+          );
+        } else {
+          lines.push('• ' + stage.dayBadge + ' ' + stage.city + '：尚未選擇');
+        }
+      });
+
+      lines.push('');
+      lines.push('✈️ 二、16 天交通與航班預估（6 人，統一換算台幣）：');
+      transportItems.forEach(item => {
+        const cur = item.currency || 'TWD';
+        const twd = getTransportEffectiveTWD(item);
+        const origNote = cur !== 'TWD' ? (' [' + formatOrigCurrency(item.origCost, cur) + ']') : '';
+        lines.push('• ' + item.date + '｜' + item.mode + ' ' + item.route + '：' + formatTWD(twd) + origNote +
+          (item.cloudUrl ? (' (' + item.cloudUrl + ')') : ''));
+      });
+
+      lines.push('');
+      lines.push('💰 三、預算統計（6 人全團 / 平均每人）：');
+      lines.push('• 14 晚住宿全團：' + formatTWD(b.hotelMin) + ' – ' + formatTWD(b.hotelMax) + '（人均約 ' + formatTWD(b.hotelAvg / GROUP_SIZE) + '）');
+      lines.push('• 機票＋交通全團：' + formatTWD(b.transportTotal) + '（人均約 ' + formatTWD(b.transportTotal / GROUP_SIZE) + '）');
+      lines.push('• 住宿＋交通總計：' + formatTWD(b.grandMin) + ' – ' + formatTWD(b.grandMax) + '（人均約 ' + formatTWD(b.grandAvg / GROUP_SIZE) + '）');
+
+      const text = lines.join('\n');
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('已複製完整住宿與交通清單，可直接貼到 LINE 群組！');
+      } catch (err) {
+        showToast('複製失敗，請手動選取表格複製');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // =========================================================================
+    // A4 預覽列印與 PDF 輸出
+    // =========================================================================
+    function buildPrintableReportHTML() {
+      const b = computeBudgetTotals();
+      let stayRows = '';
+
+      STAGES.forEach(stage => {
+        const opt = getSelectedOptionForStage(stage);
+        if (opt) {
+          const p = getHotelEffectivePricing(opt);
+          const subMin = p.twdMin * stage.nights;
+          const subMax = p.twdMax * stage.nights;
+          const subStr = subMin === subMax ? formatTWD(subMin) : formatTWD(subMin) + ' – ' + formatTWD(subMax);
+          const origSub = p.currency !== 'TWD'
+            ? '<div class="text-[10px] text-amber-700">原幣 ' + formatOrigCurrency(p.origMin * stage.nights, p.currency) + '</div>'
+            : '';
+          stayRows +=
+            '<tr class="border-b border-stone-200">' +
+              '<td class="py-2 px-2 font-bold whitespace-nowrap">' + stage.dayBadge + '<br><span class="text-[10px] font-normal text-stone-500">' + escapeHtml(stage.dateRange) + '</span></td>' +
+              '<td class="py-2 px-2 font-semibold">' + escapeHtml(stage.city.split(' ')[0]) + ' (' + stage.nights + '晚)</td>' +
+              '<td class="py-2 px-2"><div class="font-bold">[' + escapeHtml(opt.code) + '] ' + escapeHtml(opt.name) + '</div><div class="text-[11px] text-stone-600">' + escapeHtml(opt.transitLocation) + '</div></td>' +
+              '<td class="py-2 px-2 text-xs">' + escapeHtml(opt.roomConfig) + '</td>' +
+              '<td class="py-2 px-2 text-right font-semibold whitespace-nowrap">' + subStr + origSub + '</td>' +
+            '</tr>';
+        } else {
+          stayRows +=
+            '<tr class="border-b border-stone-200 bg-amber-50/40">' +
+              '<td class="py-2 px-2 font-bold whitespace-nowrap">' + stage.dayBadge + '<br><span class="text-[10px] font-normal text-stone-500">' + escapeHtml(stage.dateRange) + '</span></td>' +
+              '<td class="py-2 px-2 font-semibold">' + escapeHtml(stage.city.split(' ')[0]) + ' (' + stage.nights + '晚)</td>' +
+              '<td colspan="3" class="py-2 px-2 text-xs text-amber-700">尚未選擇該站飯店</td>' +
+            '</tr>';
+        }
+      });
+
+      stayRows +=
+        '<tr class="border-b border-stone-200 bg-stone-50">' +
+          '<td class="py-2 px-2 font-bold whitespace-nowrap">D15 · 6/25 (五)</td>' +
+          '<td class="py-2 px-2 font-semibold">返程航班</td>' +
+          '<td colspan="3" class="py-2 px-2 text-xs text-stone-600">✈️ 夜宿機上（米蘭 MXP → 哥本哈根 CPH → 東京 HND）</td>' +
+        '</tr>' +
+        '<tr class="border-b border-stone-200 bg-stone-50">' +
+          '<td class="py-2 px-2 font-bold whitespace-nowrap">D16 · 6/26 (六)</td>' +
+          '<td class="py-2 px-2 font-semibold">台北</td>' +
+          '<td colspan="3" class="py-2 px-2 text-xs text-stone-600">🏠 15:05 抵達台北松山機場，平安回家</td>' +
+        '</tr>';
+
+      const transportRows = transportItems.map(item => {
+        const cur = item.currency || 'TWD';
+        const twd = getTransportEffectiveTWD(item);
+        const origSub = cur !== 'TWD'
+          ? '<div class="text-[10px] text-amber-700">' + formatOrigCurrency(item.origCost, cur) + '</div>'
+          : '';
+        return (
+          '<tr class="border-b border-stone-200">' +
+            '<td class="py-1.5 px-2 whitespace-nowrap font-medium">' + escapeHtml(item.date) + '</td>' +
+            '<td class="py-1.5 px-2 whitespace-nowrap">' + escapeHtml(item.mode) + '</td>' +
+            '<td class="py-1.5 px-2"><div class="font-semibold">' + escapeHtml(item.route) + '</div><div class="text-[10px] text-stone-500">' + escapeHtml(item.flightInfo) + '</div></td>' +
+            '<td class="py-1.5 px-2 text-right font-semibold whitespace-nowrap">' + formatTWD(twd) + origSub + '</td>' +
+          '</tr>'
+        );
+      }).join('');
+
+      return (
+        '<div class="bg-white p-6 rounded-xl border border-stone-200 max-w-4xl mx-auto text-slate-900 space-y-5">' +
+          '<div class="border-b-2 border-slate-900 pb-3 flex items-end justify-between">' +
+            '<div>' +
+              '<h1 class="font-serif text-xl font-bold">2027 歐洲 16 天團體住宿與交通預算總表</h1>' +
+              '<p class="text-xs text-stone-600 mt-1">日期：2027/6/11 (五) – 6/26 (六) ｜ 人數：6 人同行 ｜ 團隊代碼：' + escapeHtml(currentRoomCode) + '</p>' +
+            '</div>' +
+            '<div class="text-right text-xs text-stone-500">列印日期：' + new Date().toLocaleDateString('zh-TW') + '</div>' +
+          '</div>' +
+          '<div class="grid grid-cols-3 gap-3 text-center">' +
+            '<div class="p-3 rounded-lg bg-stone-50 border border-stone-200">' +
+              '<div class="text-[11px] text-stone-500">14 晚住宿（6 人）</div>' +
+              '<div class="font-bold text-sm mt-0.5">' + formatTWD(b.hotelMin) + ' – ' + formatTWD(b.hotelMax) + '</div>' +
+              '<div class="text-[11px] text-stone-500">人均約 ' + formatTWD(b.hotelAvg / GROUP_SIZE) + '</div>' +
+            '</div>' +
+            '<div class="p-3 rounded-lg bg-stone-50 border border-stone-200">' +
+              '<div class="text-[11px] text-stone-500">機票＋交通（6 人）</div>' +
+              '<div class="font-bold text-sm mt-0.5">' + formatTWD(b.transportTotal) + '</div>' +
+              '<div class="text-[11px] text-stone-500">人均約 ' + formatTWD(b.transportTotal / GROUP_SIZE) + '</div>' +
+            '</div>' +
+            '<div class="p-3 rounded-lg bg-slate-900 text-white">' +
+              '<div class="text-[11px] text-amber-300">住宿＋交通總計（6 人）</div>' +
+              '<div class="font-bold text-sm mt-0.5">' + formatTWD(b.grandMin) + ' – ' + formatTWD(b.grandMax) + '</div>' +
+              '<div class="text-[11px] text-stone-300">人均約 ' + formatTWD(b.grandAvg / GROUP_SIZE) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div>' +
+            '<h2 class="font-serif font-bold text-base mb-2">一、各站住宿清單（共 14 晚）</h2>' +
+            '<table class="w-full text-left border-collapse text-xs">' +
+              '<thead><tr class="bg-stone-100 border-y border-stone-300">' +
+                '<th class="py-2 px-2">天數 / 日期</th><th class="py-2 px-2">城市</th><th class="py-2 px-2">選定飯店與交通位置</th><th class="py-2 px-2">6 人房型</th><th class="py-2 px-2 text-right">6 人小計</th>' +
+              '</tr></thead>' +
+              '<tbody>' + stayRows + '</tbody>' +
+            '</table>' +
+          '</div>' +
+          '<div>' +
+            '<h2 class="font-serif font-bold text-base mb-2">二、16 天交通與航班預估明細</h2>' +
+            '<table class="w-full text-left border-collapse text-xs">' +
+              '<thead><tr class="bg-stone-100 border-y border-stone-300">' +
+                '<th class="py-1.5 px-2">日期</th><th class="py-1.5 px-2">交通工具</th><th class="py-1.5 px-2">路線與航班說明</th><th class="py-1.5 px-2 text-right">6 人預估</th>' +
+              '</tr></thead>' +
+              '<tbody>' + transportRows + '</tbody>' +
+            '</table>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    function openPrintPreview() {
+      const html = buildPrintableReportHTML();
+      document.getElementById('print-preview-content').innerHTML = html;
+      document.getElementById('print-only-container').innerHTML = html;
+      const modal = document.getElementById('print-preview-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePrintPreview() {
+      const modal = document.getElementById('print-preview-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function triggerActualPrint() {
+      document.getElementById('print-only-container').innerHTML = buildPrintableReportHTML();
+      window.print();
+    }
+
+    // =========================================================================
+    // 初始化與鍵盤事件
+    // =========================================================================
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeSyncModal();
+        closeCustomHotelModal();
+        closeTransportModal();
+        closePrintPreview();
+        closeAttachmentGuideModal();
+        closeAttachmentViewer();
+        closeHotelCloudLinkModal();
+        closeExchangeRateModal();
+        closeHotelPriceModal();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSavedState();
+      document.getElementById('sync-room-input').value = currentRoomCode;
+      document.getElementById('sync-nickname-input').value = currentNickname;
+      updatePresetButtonStyles();
+      renderStages();
+      renderTransportSection();
+      renderSummaryAndSchedule();
+      initCloudSync();
+    });
+  </script>
+</body>
+</html>
