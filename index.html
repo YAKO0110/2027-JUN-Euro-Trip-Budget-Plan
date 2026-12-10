@@ -88,6 +88,10 @@
 
         <!-- 快速操作按鈕群 -->
         <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-preset-latest" onclick="applyPreset('latest')"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all cursor-pointer">
+            ✨ 最新行程首選
+          </button>
           <button type="button" id="btn-preset-value" onclick="applyPreset('value')"
             class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all cursor-pointer">
             高 CP 值務實組合
@@ -96,9 +100,14 @@
             class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all cursor-pointer">
             交通零距離＋舒適升級
           </button>
+          <button type="button" onclick="openMarkdownModal()"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-xs transition-all cursor-pointer"
+            title="一鍵產生包含飛機交通與住宿飯店的標準 Markdown (.md) 檔">
+            📝 一鍵產生 MD 檔
+          </button>
           <button type="button" onclick="resetTransportItems()"
             class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-stone-600 hover:text-slate-900 hover:bg-stone-100 border border-stone-200 transition-all cursor-pointer"
-            title="將所有交通費用恢復為初始預估值">
+            title="將所有交通費用恢復為最新初始預估值">
             重置交通預估
           </button>
           <button type="button" onclick="openAttachmentGuideModal()"
@@ -154,7 +163,7 @@
   <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8 flex-1 no-print">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-      <!-- 左欄：住宿挑選卡片 + 交通費用預估管理 -->
+      <!-- 左欄：住宿挑選卡片 + 交通費用預估管理 + 對照表 + 行前確認 -->
       <div class="lg:col-span-8 space-y-6">
 
         <!-- 住宿挑選區塊 -->
@@ -162,7 +171,7 @@
           <div class="flex items-center justify-between mb-3">
             <div>
               <h2 class="font-serif text-lg sm:text-xl font-bold text-slate-900">一、各站住宿挑選（共 9 站 / 14 晚）</h2>
-              <p class="text-xs text-stone-500">點選卡片即可切換並自動同步，支援 Google Maps 定位、任意幣別報價、貼上雲端單據網址與本機檔案上傳。</p>
+              <p class="text-xs text-stone-500">已整併最新行程首選與備選飯店。點選卡片即可切換並自動同步，支援 Google Maps 定位、任意幣別報價與雲端單據。</p>
             </div>
             <button type="button" onclick="clearAllSelections()"
               class="text-xs font-medium text-stone-500 hover:text-rose-600 underline cursor-pointer">
@@ -186,7 +195,7 @@
           </div>
 
           <div class="p-4 bg-stone-50 border-b border-stone-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span class="text-stone-600">💡 可直接在右側切換 <strong class="text-slate-800">幣別與金額</strong>（系統統一換算台幣），或點擊鉛筆圖示編輯航班資訊與貼上 Google Drive 憑證連結。</span>
+            <span class="text-stone-600">💡 已更新長榮 BR192/BR191、義航 AZ1613 與瑞安 FR7107 / FR1723 最新查價；外幣項目（如歐元）會依匯率自動換算台幣。</span>
             <div class="font-bold text-slate-900 bg-white px-3 py-1.5 rounded-lg border border-stone-200">
               6 人交通小計：<span id="transport-section-subtotal" class="text-terracotta-700">NT$0</span>
             </div>
@@ -202,10 +211,16 @@
               <h2 class="font-serif text-lg font-bold text-slate-900">三、16 天逐日住宿與交通對照總表</h2>
               <p class="text-xs text-stone-500">隨上方選擇即時更新，涵蓋 D1 (6/11) 至 D16 (6/26) 完整行程。</p>
             </div>
-            <button type="button" onclick="openPrintPreview()"
-              class="px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs font-semibold transition-colors cursor-pointer">
-              🖨️ 預覽列印 / 存成 PDF
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="downloadMarkdownFile()"
+                class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors cursor-pointer">
+                ⬇️ 下載 MD 檔
+              </button>
+              <button type="button" onclick="openPrintPreview()"
+                class="px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs font-semibold transition-colors cursor-pointer">
+                🖨️ 預覽列印 / 存成 PDF
+              </button>
+            </div>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs sm:text-sm">
@@ -221,6 +236,18 @@
               <tbody id="schedule-table-body" class="divide-y divide-stone-100"></tbody>
             </table>
           </div>
+        </section>
+
+        <!-- 四、行前確認與待辦事項（可勾選同步） -->
+        <section aria-label="行前確認與待辦清單" class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-stone-200 flex flex-wrap items-center justify-between gap-3 bg-amber-50/60">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Pre-Trip Checklist</span>
+              <h2 class="font-serif text-lg font-bold text-slate-900">四、行前確認與重要待辦清單</h2>
+            </div>
+            <span id="checklist-progress-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-white text-amber-900 border border-amber-200">0 / 9 已完成</span>
+          </div>
+          <div id="checklist-container" class="divide-y divide-stone-100"></div>
         </section>
 
       </div>
@@ -282,9 +309,19 @@
 
             <!-- 動作按鈕 -->
             <div class="space-y-2.5 pt-1">
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="downloadMarkdownFile()"
+                  class="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors cursor-pointer">
+                  ⬇️ 下載 .md 檔
+                </button>
+                <button type="button" onclick="openMarkdownModal()"
+                  class="py-2.5 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs sm:text-sm font-semibold transition-colors cursor-pointer">
+                  👁️ 預覽 / 複製 MD
+                </button>
+              </div>
               <button type="button" onclick="copySummaryToClipboard()"
                 class="w-full py-2.5 px-4 rounded-xl bg-terracotta-600 hover:bg-terracotta-700 text-white text-sm font-semibold shadow-sm transition-colors cursor-pointer">
-                📋 複製 LINE / Markdown 完整清單
+                📋 複製 LINE 精簡版摘要
               </button>
               <button type="button" onclick="openPrintPreview()"
                 class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-stone-50 text-slate-800 border border-stone-300 text-sm font-semibold transition-colors cursor-pointer">
@@ -293,7 +330,7 @@
             </div>
 
             <p class="text-[11px] text-stone-400 leading-relaxed">
-              * 價格為 2027 年 6 月旺季預估台幣含稅區間（6 人基準）。所有外幣輸入皆會依上方「💱 匯率設定」自動統一換算為台幣。
+              * 價格為 2027 年 6 月旺季預估台幣含稅區間（6 人基準），歐元預設匯率為 1 EUR = 37 TWD（可隨時於上方「💱 匯率設定」調整）。義大利、馬爾他城市稅多於現場付現。
             </p>
           </div>
         </div>
@@ -303,6 +340,64 @@
 
   <!-- 專屬列印容器（僅於列印時顯示） -->
   <div id="print-only-container" class="p-2 text-slate-900"></div>
+
+  <!-- Modal 9：一鍵生成 Markdown (.md) 預覽與下載視窗 -->
+  <div id="markdown-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl border border-stone-200 shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 bg-indigo-950 text-white flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div>
+          <span class="text-xs font-bold text-indigo-300 uppercase tracking-wider">Markdown (.md) Generator</span>
+          <h3 class="font-serif text-lg font-bold mt-0.5">📝 歐洲 16 天飛機交通＋住宿飯店 Markdown 清單</h3>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="copyMarkdownText()"
+            class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-semibold cursor-pointer">
+            📋 複製 MD 語法
+          </button>
+          <button type="button" onclick="downloadMarkdownFile()"
+            class="px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs sm:text-sm font-semibold shadow-sm cursor-pointer">
+            ⬇️ 下載 .md 檔案
+          </button>
+          <button type="button" onclick="closeMarkdownModal()"
+            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-stone-200 text-xs sm:text-sm font-medium cursor-pointer">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- 內容選項列 -->
+      <div class="px-6 py-3 bg-indigo-50/70 border-b border-indigo-100 flex flex-wrap items-center justify-between gap-3 text-xs shrink-0">
+        <div class="flex flex-wrap items-center gap-4 text-slate-700 font-medium">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+            <input type="checkbox" id="md-opt-flights" checked onchange="refreshMarkdownPreview()" class="rounded accent-indigo-600 cursor-pointer" />
+            <span>✈️ 飛機航班明細</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+            <input type="checkbox" id="md-opt-ground" checked onchange="refreshMarkdownPreview()" class="rounded accent-indigo-600 cursor-pointer" />
+            <span>🚄 地面交通與包車</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+            <input type="checkbox" id="md-opt-hotels" checked onchange="refreshMarkdownPreview()" class="rounded accent-indigo-600 cursor-pointer" />
+            <span>🏨 住宿飯店清單</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+            <input type="checkbox" id="md-opt-daily" checked onchange="refreshMarkdownPreview()" class="rounded accent-indigo-600 cursor-pointer" />
+            <span>📅 16 天逐日對照表</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+            <input type="checkbox" id="md-opt-checklist" checked onchange="refreshMarkdownPreview()" class="rounded accent-indigo-600 cursor-pointer" />
+            <span>✅ 行前待辦</span>
+          </label>
+        </div>
+        <span class="text-indigo-700 font-semibold">可直接貼入 Notion / HackMD / Obsidian / GitHub</span>
+      </div>
+
+      <div class="p-5 bg-stone-100 flex-1 overflow-hidden flex flex-col">
+        <textarea id="markdown-preview-textarea" readonly
+          class="w-full h-full min-h-[380px] p-4 rounded-xl border border-stone-300 bg-slate-900 text-emerald-300 font-mono text-xs sm:text-sm leading-relaxed focus:outline-none resize-none"></textarea>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal 0：雲端同步中心與跨裝置分享碼 -->
   <div id="sync-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
@@ -328,7 +423,7 @@
           <div>
             <h4 class="font-bold text-slate-900">⚡ 快速同步碼（直接貼到 LINE 群組，旅伴一鍵同步）</h4>
             <p class="text-xs text-stone-600 mt-0.5">
-              包含所有 9 站住宿選擇、自訂飯店、多幣別匯率、16 天交通費用與 Google Drive 單據網址。即使下載成離線網頁，也能靠同步碼秒速跨手機／電腦同步！
+              包含所有 9 站住宿選擇、自訂飯店、多幣別匯率、16 天交通費用、行前待辦進度與 Google Drive 單據網址。即使下載成離線網頁，也能靠同步碼秒速跨手機／電腦同步！
             </p>
           </div>
           <div class="flex flex-wrap gap-2">
@@ -753,19 +848,20 @@
 
   <script>
     // =========================================================================
-    // 基礎設定與資料定義
+    // 基礎設定與資料定義（已同步更新 2027 歐洲 16 天最新行程與機票報價）
     // =========================================================================
     const GROUP_SIZE = 6;
     const STORAGE_KEY_CUSTOM = 'europe_trip_2027_custom_hotels_v2';
-    const STORAGE_KEY_SELECTED = 'europe_trip_2027_selected_hotels_v2';
-    const STORAGE_KEY_TRANSPORT = 'europe_trip_2027_transport_items_v2';
+    const STORAGE_KEY_SELECTED = 'europe_trip_2027_selected_hotels_v3';
+    const STORAGE_KEY_TRANSPORT = 'europe_trip_2027_transport_items_v3';
     const STORAGE_KEY_HOTEL_ATTACH = 'europe_trip_2027_hotel_attachments_v2';
     const STORAGE_KEY_HOTEL_CLOUD_LINKS = 'europe_trip_2027_hotel_cloud_links_v1';
     const STORAGE_KEY_SYNC_ROOM = 'europe_trip_2027_sync_room_v1';
     const STORAGE_KEY_NICKNAME = 'europe_trip_2027_sync_nickname_v1';
     const STORAGE_KEY_GAS_URL = 'europe_trip_2027_gas_url_v1';
-    const STORAGE_KEY_EXCHANGE_RATES = 'europe_trip_2027_exchange_rates_v1';
+    const STORAGE_KEY_EXCHANGE_RATES = 'europe_trip_2027_exchange_rates_v2';
     const STORAGE_KEY_HOTEL_OVERRIDES = 'europe_trip_2027_hotel_overrides_v1';
+    const STORAGE_KEY_CHECKLIST = 'europe_trip_2027_checklist_v1';
     const MAX_ATTACHMENT_BYTES = 1.8 * 1024 * 1024;
 
     const CURRENCY_META = {
@@ -780,13 +876,25 @@
 
     const DEFAULT_EXCHANGE_RATES = {
       TWD: 1,
-      EUR: 35.0,
+      EUR: 37.0,
       JPY: 0.215,
-      DKK: 4.70,
+      DKK: 4.95,
       USD: 32.5,
-      GBP: 41.0,
-      CHF: 36.5
+      GBP: 41.5,
+      CHF: 37.0
     };
+
+    const PRE_TRIP_CHECKLIST = [
+      { id: 'chk-1', title: '6/13 羅馬轉機確認', desc: '11:05 抵 FCO，13:30 搭 AZ1613 同在 T1 起飛，中間 2h25m。分開訂票通常無法直掛，需領行李重掛，出發前請向北歐航空與 ITA 確認。' },
+      { id: 'chk-2', title: '6/11–6/12 過夜與行李安排', desc: '6/11 11:30 抵羽田（下午可市區半日遊），6/12 哥本哈根轉機過夜約 15h、行李直掛羅馬僅帶隨身行李，隔日 08:30 早班機請住機場旁。' },
+      { id: 'chk-3', title: '6/17、6/19 瑞安兩段與清晨包車', desc: 'FR 7107（08:15 BRI→MLA）與 FR 1723（12:40 MLA→NAP）PLUS 票價限一件 20kg 託運；6/17 務必預訂 05:00–05:15 莫諾波利出發之包車。' },
+      { id: 'chk-4', title: '歐盟 ETIAS 與護照效期', desc: '出發前一個月查看歐盟 ETIAS 最新公告；護照須有效至離開申根區後 3 個月以上，且載有身分證字號。' },
+      { id: 'chk-5', title: '米蘭《最後的晚餐》預約', desc: '6/24 (四) 預約 6 人同一場次（週一休館，極搶手需提早鎖定開放訂票日）。' },
+      { id: 'chk-6', title: '6/25 回程 VAT 退稅流程', desc: '回程行李直掛東京，請先確認海關蓋章於米蘭 MXP 或哥本哈根 CPH 辦理，並預留 3 小時以上抵達機場。' },
+      { id: 'chk-7', title: '南義三段包車與義大利高鐵', desc: '預訂 6/15 馬泰拉→莫諾波利包車、6/16 一日包車、6/22 阿瑪菲海岸包車，以及 6/22 17:00 後拿坡里→米蘭「可改期」高鐵票。' },
+      { id: 'chk-8', title: '馬爾他英式三孔轉接頭', desc: '馬爾他使用英式三孔插座（Type G），與義大利不同，行前務必準備轉接頭。' },
+      { id: 'chk-9', title: '旺季訂房優先順序', desc: '先選可免費取消方案；莫諾波利、馬泰拉、蘇連多房源少最先客滿；義大利與馬爾他城市稅多於現場付現。' }
+    ];
 
     const STAGES = [
       {
@@ -796,16 +904,25 @@
         dateRange: '6/11 (五) → 6/12 (六)',
         nights: 1,
         days: [{ day: 'D1', date: '6/11 (五)' }],
-        tip: '20:20 抵達羽田，隔天 11:05 飛哥本哈根需重新託運，建議住 T3 航廈周邊。',
+        tip: '長榮 BR192 早上 07:20 松山起飛、11:30 抵羽田（下午與晚上可安排東京市區半日遊）；隔天 11:05 飛哥本哈根需重新託運，建議住 T3 直通飯店或品川周邊。',
         options: [
           {
             code: 'D1-A',
             name: 'Hotel Villa Fontaine Grand 羽田機場',
-            tag: '直通航廈首選',
-            transitLocation: '直通 T3 航廈（出關步行 3 分鐘即達，免搭接駁車）',
+            tag: '✨ 最新首選 · T3 直通',
+            transitLocation: '直通 T3 航廈（出關步行 3 分鐘即達，免搭接駁車；樣本約 US$113/房）',
             roomConfig: '雙人房 × 3 間',
-            perNightMin: 12000,
+            perNightMin: 11000,
             perNightMax: 13800
+          },
+          {
+            code: 'D1-C',
+            name: 'The Royal Park Hotel Tokyo Haneda T3',
+            tag: '最新備選 · T3 直通',
+            transitLocation: '位於羽田機場 T3 航廈出發大廳內，零距離登機（樣本約 US$159–176/房）',
+            roomConfig: '雙人房 × 3 間',
+            perNightMin: 15500,
+            perNightMax: 17200
           },
           {
             code: 'D1-B',
@@ -825,16 +942,25 @@
         dateRange: '6/12 (六) → 6/13 (日)',
         nights: 1,
         days: [{ day: 'D2', date: '6/12 (六)' }],
-        tip: '轉機過夜 15 小時（行李直掛羅馬，僅帶隨身行李），隔日 06:00 前回到機場。',
+        tip: '北歐航空 11:05 羽田起飛、17:30 抵達哥本哈根，轉機過夜約 15 小時（行李直掛羅馬，僅帶隨身行李），隔日 08:30 早班機需於 06:00 前回到機場。',
         options: [
           {
             code: 'D2-A',
             name: 'Comfort Hotel Copenhagen Airport',
-            tag: '室內連通航廈',
-            transitLocation: '與機場 T3 有室內連通道，步行 3–5 分鐘直達報到櫃台',
+            tag: '✨ 最新首選 · 室內連通',
+            transitLocation: '與機場 T3 有室內連通道，步行 3–5 分鐘直達報到櫃台（樣本約 US$160/房）',
             roomConfig: '雙人房 × 3 間',
             perNightMin: 13200,
-            perNightMax: 15000
+            perNightMax: 15600
+          },
+          {
+            code: 'D2-C',
+            name: 'City Hotel Nebo',
+            tag: '最新備選 · 中央車站旁',
+            transitLocation: '哥本哈根中央車站旁，搭火車約 12 分鐘直達機場（方便傍晚順逛市區）',
+            roomConfig: '雙人房 × 3 間',
+            perNightMin: 11500,
+            perNightMax: 13800
           },
           {
             code: 'D2-B',
@@ -854,8 +980,26 @@
         dateRange: '6/13 (日) → 6/14 (一)',
         nights: 1,
         days: [{ day: 'D3', date: '6/13 (日)' }],
-        tip: '週日下午抵達，隔天一早帶全數行李於中央車站旁搭巴士或 FAL 火車去馬泰拉。',
+        tip: '11:05 抵羅馬 FCO（與 13:30 AZ1613 間隔 2h25m 需領行李重掛），14:35 抵巴里後下午可逛老城吃貓耳朵麵；隔天帶全數行李於中央車站搭車去馬泰拉。',
         options: [
+          {
+            code: 'D3-C',
+            name: "Il Leon d'Oro Hotel Bari",
+            tag: '✨ 最新首選 · 車站旁',
+            transitLocation: '巴里中央車站正對面步行 2 分鐘，隔天搭巴士或 FAL 火車最省力',
+            roomConfig: '雙人房 × 3 間',
+            perNightMin: 12000,
+            perNightMax: 14200
+          },
+          {
+            code: 'D3-D',
+            name: 'Palazzo Danisi Rooms&Suites / Victor Hotel',
+            tag: '最新備選 · 車站周邊',
+            transitLocation: '巴里中央車站步行範圍內，請先確認櫃台入住接待時間（樣本約 £85/房）',
+            roomConfig: '雙人房 × 3 間',
+            perNightMin: 10500,
+            perNightMax: 12500
+          },
           {
             code: 'D3-A',
             name: 'Hotel Excelsior Bari',
@@ -883,8 +1027,35 @@
         dateRange: '6/14 (一) → 6/15 (二)',
         nights: 1,
         days: [{ day: 'D4', date: '6/14 (一)' }],
-        tip: 'Sassi 洞穴區為車輛管制區且階梯多，建議優先挑選有接駁車或平坦路線的洞穴飯店。',
+        tip: '週一部分博物館休館，以走訪 Sassi 洞穴城與黃昏點燈夜景為主；6 月白天炎熱建議早晚步行。洞穴飯店房數少且階梯多，6 人請提早訂有接駁或平坦路線。',
         options: [
+          {
+            code: 'D4-D',
+            name: 'Hotel San Giorgio Matera',
+            tag: '✨ 最新首選 · 巴士站接駁',
+            transitLocation: '提供巴士站接駁服務（可能需加價），減少拖行李爬 Sassi 石階負擔',
+            roomConfig: '雙人洞穴房 × 3 間',
+            perNightMin: 15000,
+            perNightMax: 17800
+          },
+          {
+            code: 'D4-B',
+            name: 'Caveoso Hotel',
+            tag: '最新備選 · 無階梯平坦',
+            transitLocation: 'Sasso Caveoso 廣場旁，從外圍停車場沿平坦大道步行約 10 分鐘',
+            roomConfig: '雙人洞穴房 × 3 間',
+            perNightMin: 15600,
+            perNightMax: 18000
+          },
+          {
+            code: 'D4-E',
+            name: 'Le Malve Cave Retreat',
+            tag: '最新備選 · 洞穴精品',
+            transitLocation: 'Sassi 洞穴區景觀旅宿，建議輕裝並事先確認行李搬運協助',
+            roomConfig: '雙人洞穴房 × 3 間',
+            perNightMin: 16200,
+            perNightMax: 18800
+          },
           {
             code: 'D4-A',
             name: 'Locanda di San Martino Hotel & Thermae Romanae',
@@ -893,24 +1064,6 @@
             roomConfig: '雙人洞穴房 × 3 間',
             perNightMin: 17400,
             perNightMax: 19800
-          },
-          {
-            code: 'D4-B',
-            name: 'Caveoso Hotel',
-            tag: '無階梯平坦路線',
-            transitLocation: 'Sasso Caveoso 廣場旁，從外圍停車場沿平坦大道步行 10 分鐘',
-            roomConfig: '雙人洞穴房 × 3 間',
-            perNightMin: 15600,
-            perNightMax: 18000
-          },
-          {
-            code: 'D4-C',
-            name: 'THYMUS Residence nei Sassi',
-            tag: '4.9 高分精品',
-            transitLocation: 'Sasso Barisano 步行區內，距巴士下車點步行約 12 分鐘（部分石階）',
-            roomConfig: '雙人洞穴房 × 3 間',
-            perNightMin: 15000,
-            perNightMax: 17400
           }
         ]
       },
@@ -924,8 +1077,35 @@
           { day: 'D5', date: '6/15 (二)' },
           { day: 'D6', date: '6/16 (三)' }
         ],
-        tip: '連住 2 晚且有 8–9 人座包車接送，推薦老城外環車道旁的三房公寓，上下行李與洗衣最方便。',
+        tip: '連住 2 晚免搬行李，D6 包車遊波利尼亞諾與蘑菇村（時間充裕可順遊奧斯圖尼白城），D7 清晨 05:00 需搭包車赴巴里機場，首選車站與老城間的 3 房公寓。',
         options: [
+          {
+            code: 'D5-D',
+            name: 'Santa Maria 24 Luxury Apartments',
+            tag: '✨ 最新首選 · 3 房公寓',
+            transitLocation: '位於車站與老城之間，方便 8–9 人座包車接送與老城海邊散步',
+            roomConfig: '三房公寓（6 人同行）',
+            perNightMin: 10500,
+            perNightMax: 13500
+          },
+          {
+            code: 'D5-E',
+            name: 'Dimore Iride / Terrazza San Martino',
+            tag: '最新備選 · 近老城',
+            transitLocation: '老城與車站步行範圍內（老城距車站約 1 公里），方便包車外環上下車',
+            roomConfig: '雙人房 × 3 間或公寓',
+            perNightMin: 11000,
+            perNightMax: 13800
+          },
+          {
+            code: 'D5-C',
+            name: '老城外圍三房兩衛整層公寓（訂房網自選）',
+            tag: '團體包棟 CP 值王',
+            transitLocation: '緊鄰老城城牆外環車道，8–9 人座小巴可直接停門口上下行李',
+            roomConfig: '三房兩衛整層公寓 × 1 戶（附洗衣機）',
+            perNightMin: 8500,
+            perNightMax: 11500
+          },
           {
             code: 'D5-A',
             name: 'Albergo Diffuso Monopoli',
@@ -934,24 +1114,6 @@
             roomConfig: '雙人房 × 3 間',
             perNightMin: 11800,
             perNightMax: 13500
-          },
-          {
-            code: 'D5-B',
-            name: 'Casa Nave',
-            tag: '舊港步行 2 分鐘',
-            transitLocation: '老城中心步行街（Via Garibaldi），距外圍車道步行 4 分鐘',
-            roomConfig: '雙人房 × 3 間',
-            perNightMin: 12000,
-            perNightMax: 13500
-          },
-          {
-            code: 'D5-C',
-            name: '老城外圍三房兩衛整層公寓（建議訂房網挑選）',
-            tag: '團體包棟 CP 值王',
-            transitLocation: '緊鄰老城城牆外環車道，8–9 人座小巴可直接停門口上下行李',
-            roomConfig: '三房兩衛整層公寓 × 1 戶（附洗衣機）',
-            perNightMin: 8500,
-            perNightMax: 11500
           }
         ]
       },
@@ -965,8 +1127,26 @@
           { day: 'D7', date: '6/17 (四)' },
           { day: 'D8', date: '6/18 (五)' }
         ],
-        tip: '瓦萊塔老城多古蹟建築，務必確認設有電梯；靠近城門巴士總站方便 D8 前往姆迪納與藍洞。',
+        tip: '09:35 抵馬爾他先寄放行李再逛老城；老建築務必先確認電梯，步行可達巴士總站方便 D8 去姆迪納與藍洞（視海況預留備案）。馬爾他使用英式三孔插座。',
         options: [
+          {
+            code: 'D7-C',
+            name: 'The Capital Boutique Hotel',
+            tag: '✨ 最新首選 · 精品飯店',
+            transitLocation: '瓦萊塔老城核心區，步行可達巴士總站、聖若望副主教座堂與上巴拉卡花園',
+            roomConfig: '雙人房 × 3 間',
+            perNightMin: 17500,
+            perNightMax: 21000
+          },
+          {
+            code: 'D7-B',
+            name: 'Hotel Castille (Castille Hotel)',
+            tag: '最新備選 · 高 CP 值',
+            transitLocation: '緊鄰卡斯蒂利亞廣場，步行 3 分鐘達巴士總站（預訂前請再次確認電梯）',
+            roomConfig: '雙人房 × 3 間',
+            perNightMin: 14500,
+            perNightMax: 16800
+          },
           {
             code: 'D7-A',
             name: 'Osborne Hotel',
@@ -975,15 +1155,6 @@
             roomConfig: '雙人房 × 3 間',
             perNightMin: 19500,
             perNightMax: 22500
-          },
-          {
-            code: 'D7-B',
-            name: 'Castille Hotel',
-            tag: '高 CP 值＋電梯',
-            transitLocation: '緊鄰卡斯蒂利亞廣場，步行 3 分鐘即達巴士總站與上巴拉卡花園',
-            roomConfig: '雙人房 × 3 間',
-            perNightMin: 14500,
-            perNightMax: 16800
           }
         ]
       },
@@ -994,8 +1165,26 @@
         dateRange: '6/19 (六) → 6/20 (日)',
         nights: 1,
         days: [{ day: 'D9', date: '6/19 (六)' }],
-        tip: '隔天一早於中央車站樓下搭 Circumvesuviana 私鐵去龐貝與蘇連多，住車站旁最省時。',
+        tip: '14:00 抵達拿坡里，週六晚間朝聖百年披薩老店建議先訂位；車站周邊環境較雜晚上請走大路，住中央車站旁隔天一早搭 Circumvesuviana 去龐貝最省時。',
         options: [
+          {
+            code: 'D9-C',
+            name: 'Best Western Hotel dei Mille',
+            tag: '✨ 最新首選 · 車站旁',
+            transitLocation: '拿坡里中央車站與 Circumvesuviana 私鐵站旁步行 3 分鐘（樣本約 €55 起/房）',
+            roomConfig: '雙人房 × 3 間',
+            perNightMin: 8500,
+            perNightMax: 11000
+          },
+          {
+            code: 'D9-D',
+            name: 'Starhotels Terminus',
+            tag: '最新備選 · 四星正對面',
+            transitLocation: '拿坡里中央車站正對面步行 1 分鐘，四星品質佳（樣本約 €108 起/房）',
+            roomConfig: '雙人房 × 3 間',
+            perNightMin: 12000,
+            perNightMax: 14500
+          },
           {
             code: 'D9-A',
             name: 'Grand Hotel Europa',
@@ -1004,15 +1193,6 @@
             roomConfig: '雙人房 × 3 間',
             perNightMin: 10800,
             perNightMax: 12000
-          },
-          {
-            code: 'D9-B',
-            name: 'Napoli Urban Suite',
-            tag: '現代精品旅宿',
-            transitLocation: '距拿坡里中央車站步行約 4–5 分鐘',
-            roomConfig: '雙人房 × 3 間',
-            perNightMin: 10500,
-            perNightMax: 11800
           }
         ]
       },
@@ -1026,8 +1206,26 @@
           { day: 'D10', date: '6/20 (日)' },
           { day: 'D11', date: '6/21 (一)' }
         ],
-        tip: '6 月為阿瑪菲海岸大旺季，靠近火車站同時方便 D11 去碼頭搭快艇與 D12 包車出發。',
+        tip: '6 月為旺季請提早訂房！D11 卡布里島若遇停航或海況不佳，可與 D12 阿瑪菲包車對調；D12 週二早上 07:30 前出發避開海岸公路塞車。',
         options: [
+          {
+            code: 'D10-C',
+            name: 'Hotel Sorrento City',
+            tag: '✨ 最新首選 · 交通樞紐',
+            transitLocation: 'Circumvesuviana 車站、往波西塔諾巴士站與卡布里碼頭皆在步行範圍',
+            roomConfig: '雙人房 × 3 間',
+            perNightMin: 15500,
+            perNightMax: 18500
+          },
+          {
+            code: 'D10-D',
+            name: 'Grand Hotel Cesare Augusto',
+            tag: '最新備選 · 四星舒適',
+            transitLocation: '鄰近蘇連多市中心、火車站與巴士總站（樣本約 US$171 起/房）',
+            roomConfig: '雙人房 × 3 間',
+            perNightMin: 16800,
+            perNightMax: 19800
+          },
           {
             code: 'D10-A',
             name: 'Cioffi Sorrento rooms',
@@ -1036,15 +1234,6 @@
             roomConfig: '雙人房 × 3 間',
             perNightMin: 15500,
             perNightMax: 17500
-          },
-          {
-            code: 'D10-B',
-            name: 'Unconventional Sorrento Coast',
-            tag: '4.8 高分評價',
-            transitLocation: '位於車站與老城外圍（距車站步行約 10 分鐘），環境清幽',
-            roomConfig: '雙人房 × 3 間',
-            perNightMin: 17500,
-            perNightMax: 19500
           }
         ]
       },
@@ -1059,8 +1248,26 @@
           { day: 'D13', date: '6/23 (三)' },
           { day: 'D14', date: '6/24 (四)' }
         ],
-        tip: 'D12 晚間搭高鐵抵達、D13 去科莫湖、D15 清晨搭 Malpensa Express 去機場，住中央車站旁最無縫。',
+        tip: 'D12 晚間抵米蘭連住 3 晚，D13 彈性遊科莫湖，D14 週四需提早預約 6 人同場《最後的晚餐》；D15 清晨於中央車站搭機場快線赴 MXP（09:20 班機需預留 3h+ 辦退稅）。',
         options: [
+          {
+            code: 'D12-D',
+            name: 'Spice Hotel Milano',
+            tag: '✨ 最新首選 · 車站旁',
+            transitLocation: '米蘭中央車站旁步行 2 分鐘，搭高鐵與機場快線極方便（樣本約 £90/房）',
+            roomConfig: '雙人房 × 3 間',
+            perNightMin: 11500,
+            perNightMax: 13800
+          },
+          {
+            code: 'D12-E',
+            name: 'Hotel Mythos / UNA Hotels Century Milano',
+            tag: '最新備選 · 車站周邊',
+            transitLocation: '米蘭中央車站步行 3–5 分鐘（Mythos 樣本約 £101、UNA Century 約 £147/房）',
+            roomConfig: '雙人房 × 3 間',
+            perNightMin: 13000,
+            perNightMax: 18500
+          },
           {
             code: 'D12-A',
             name: 'Residenza Delle Città',
@@ -1078,61 +1285,58 @@
             roomConfig: '一房一廳公寓(3人) × 2 間',
             perNightMin: 13800,
             perNightMax: 15500
-          },
-          {
-            code: 'D12-C',
-            name: 'Best Western Hotel Madison',
-            tag: '商務飯店含早餐',
-            transitLocation: '距米蘭中央車站步行 3–4 分鐘，全程平坦無障礙',
-            roomConfig: '雙人房 × 3 間',
-            perNightMin: 15600,
-            perNightMax: 17400
           }
         ]
       }
     ];
 
     const PRESETS = {
+      latest: {
+        'stage-d1': 'D1-A', 'stage-d2': 'D2-A', 'stage-d3': 'D3-C',
+        'stage-d4': 'D4-D', 'stage-d5': 'D5-D', 'stage-d7': 'D7-C',
+        'stage-d9': 'D9-C', 'stage-d10': 'D10-C', 'stage-d12': 'D12-D'
+      },
       value: {
-        'stage-d1': 'D1-B', 'stage-d2': 'D2-A', 'stage-d3': 'D3-A',
-        'stage-d4': 'D4-B', 'stage-d5': 'D5-C', 'stage-d7': 'D7-B',
-        'stage-d9': 'D9-A', 'stage-d10': 'D10-A', 'stage-d12': 'D12-B'
+        'stage-d1': 'D1-B', 'stage-d2': 'D2-C', 'stage-d3': 'D3-D',
+        'stage-d4': 'D4-D', 'stage-d5': 'D5-C', 'stage-d7': 'D7-B',
+        'stage-d9': 'D9-C', 'stage-d10': 'D10-A', 'stage-d12': 'D12-D'
       },
       comfort: {
-        'stage-d1': 'D1-A', 'stage-d2': 'D2-A', 'stage-d3': 'D3-B',
-        'stage-d4': 'D4-A', 'stage-d5': 'D5-C', 'stage-d7': 'D7-A',
-        'stage-d9': 'D9-A', 'stage-d10': 'D10-A', 'stage-d12': 'D12-A'
+        'stage-d1': 'D1-A', 'stage-d2': 'D2-A', 'stage-d3': 'D3-C',
+        'stage-d4': 'D4-A', 'stage-d5': 'D5-D', 'stage-d7': 'D7-A',
+        'stage-d9': 'D9-D', 'stage-d10': 'D10-D', 'stage-d12': 'D12-A'
       }
     };
 
     const DEFAULT_TRANSPORT_ITEMS = [
-      { id: 'tr-1', date: 'D1–D3 / D15–D16', mode: '✈️ 飛機', route: '四段合訂主機票（台北 ↔ 東京 ↔ 哥本哈根 ↔ 羅馬/米蘭）', flightInfo: '長榮 BR190/BR191 商務艙 + 北歐航空（每人 TWD 112,083，含 2×32kg）', costGroup: 672498, currency: 'TWD', origCost: 672498, note: '已查價主機票', cloudUrl: '' },
-      { id: 'tr-2', date: 'D3 · 6/13 (日)', mode: '✈️ 飛機', route: '羅馬 FCO → 巴里 BRI', flightInfo: '義大利航空 AZ1613 (13:30 → 14:35，每人 TWD 6,510，含 1×23kg)', costGroup: 39060, currency: 'TWD', origCost: 39060, note: '另訂國內線', cloudUrl: '' },
-      { id: 'tr-3', date: 'D3 · 6/13 (日)', mode: '🚄 高鐵 / 火車', route: '巴里機場 BRI → 巴里中央車站', flightInfo: '機場快線鐵路（每人約 €5.5）', costGroup: 1200, currency: 'TWD', origCost: 1200, note: '現場購票', cloudUrl: '' },
-      { id: 'tr-4', date: 'D4 · 6/14 (一)', mode: '🚌 巴士', route: '巴里 → 馬泰拉', flightInfo: 'Flixbus / Marozzi 巴士或 FAL 火車（約 1.5 小時，每人約 €8–10）', costGroup: 2100, currency: 'TWD', origCost: 2100, note: '預估', cloudUrl: '' },
-      { id: 'tr-5', date: 'D5 · 6/15 (二)', mode: '🚗 私人包車', route: '馬泰拉 → 莫諾波利（單程接送）', flightInfo: '8–9 人座小巴包車直達（約 1.5 小時，全團約 €250–300）', costGroup: 9800, currency: 'TWD', origCost: 9800, note: '待向車行確認', cloudUrl: '' },
-      { id: 'tr-6', date: 'D6 · 6/16 (三)', mode: '🚗 私人包車', route: '莫諾波利 → 波利尼亞諾 → 阿爾貝羅貝洛（一日包車）', flightInfo: '8–9 人座小巴全日包車（約 8–9 小時，全團約 €450–550）', costGroup: 17500, currency: 'TWD', origCost: 17500, note: '待向車行確認', cloudUrl: '' },
-      { id: 'tr-7', date: 'D7 · 6/17 (四)', mode: '🚄 高鐵 / 火車', route: '莫諾波利 → 巴里中央車站 → 巴里機場 BRI', flightInfo: '區域火車轉機場線（每人約 €10）', costGroup: 2100, currency: 'TWD', origCost: 2100, note: '預估', cloudUrl: '' },
-      { id: 'tr-8', date: 'D7 · 6/17 (四)', mode: '✈️ 飛機', route: '巴里 BRI → 馬爾他 MLA', flightInfo: '瑞安航空直飛（含 20–23kg 託運行李，每人預估 TWD 3,500）', costGroup: 21000, currency: 'TWD', origCost: 21000, note: '另訂廉航', cloudUrl: '' },
-      { id: 'tr-9', date: 'D8 · 6/18 (五)', mode: '🚌 巴士', route: '馬爾他瓦萊塔 ↔ 姆迪納 / 藍洞（含機場來回接送）', flightInfo: '當地巴士 / Bolt 叫車分攤（含機場接駁與景點交通）', costGroup: 4200, currency: 'TWD', origCost: 4200, note: '預估', cloudUrl: '' },
-      { id: 'tr-10', date: 'D9 · 6/19 (六)', mode: '✈️ 飛機', route: '馬爾他 MLA → 拿坡里 NAP', flightInfo: '瑞安或易捷直飛（含 20–23kg 託運行李，每人預估 TWD 3,800）', costGroup: 22800, currency: 'TWD', origCost: 22800, note: '另訂廉航', cloudUrl: '' },
-      { id: 'tr-11', date: 'D10–D11', mode: '⛴️ 渡輪 / 快艇', route: '拿坡里→龐貝→蘇連多私鐵 ＋ 蘇連多↔卡布里島快艇來回', flightInfo: 'Circumvesuviana 私鐵 + 蘇連多高速快艇（每人合計約 €55）', costGroup: 11800, currency: 'TWD', origCost: 11800, note: '預估', cloudUrl: '' },
-      { id: 'tr-12', date: 'D12 · 6/22 (二)', mode: '🚗 私人包車', route: '蘇連多 → 波西塔諾 / 阿瑪菲 → 拿坡里中央車站（包車）', flightInfo: '8–9 人座小巴早出發遊海岸線並送達車站（全團約 €550–650）', costGroup: 21000, currency: 'TWD', origCost: 21000, note: '待向車行確認', cloudUrl: '' },
-      { id: 'tr-13', date: 'D12–D15', mode: '🚄 高鐵 / 火車', route: '拿坡里→米蘭高鐵 ＋ 科莫湖來回 ＋ 米蘭機場快線', flightInfo: '義大利高鐵（可改期約 €90/人）+ 科莫湖火車 + Malpensa Express €13/人', costGroup: 24500, currency: 'TWD', origCost: 24500, note: '建議提早訂早鳥票', cloudUrl: '' }
+      { id: 'tr-1', date: 'D1–D3 / D15–D16', mode: '✈️ 飛機', route: '四段合訂主機票（台北 ↔ 東京 ↔ 哥本哈根 ↔ 羅馬/米蘭）', flightInfo: '長榮 BR192 (07:20→11:30) / BR191 (12:40→15:05) 商務艙 D (787-10) + 北歐航空（每人 TWD 113,472，含 2×32kg，退票費 7,324 起、更改費 0 起）', costGroup: 680832, currency: 'TWD', origCost: 680832, note: '已更新查價', cloudUrl: '' },
+      { id: 'tr-2', date: 'D3 · 6/13 (日)', mode: '✈️ 飛機', route: '羅馬 FCO → 巴里 BRI', flightInfo: '義大利航空 AZ1613 (13:30 → 14:35，A319，每人 TWD 6,532，含 1×23kg，不可退票、更改費 1,097 起；與前段轉乘 2h25m 無保護)', costGroup: 39192, currency: 'TWD', origCost: 39192, note: '另訂國內線', cloudUrl: '' },
+      { id: 'tr-3', date: 'D3 · 6/13 (日)', mode: '🚄 高鐵 / 火車', route: '巴里機場 BRI → 巴里中央車站', flightInfo: '機場快線鐵路（每人約 €5.5）', costGroup: 1221, currency: 'EUR', origCost: 33, note: '現場購票', cloudUrl: '' },
+      { id: 'tr-4', date: 'D4 · 6/14 (一)', mode: '🚌 巴士', route: '巴里 → 馬泰拉', flightInfo: 'Flixbus / Marozzi 巴士（約 1h15–1h40）或 FAL 火車（巴里中央車站旁搭車，每人約 €8–10）', costGroup: 2220, currency: 'EUR', origCost: 60, note: '預估', cloudUrl: '' },
+      { id: 'tr-5', date: 'D5 · 6/15 (二)', mode: '🚗 私人包車', route: '馬泰拉 → 莫諾波利（單程直達包車）', flightInfo: '8–9 人座小巴包車直達不繞回巴里（約 1–1.5 小時，全團約 €250–300）', costGroup: 10360, currency: 'EUR', origCost: 280, note: '待向車行確認', cloudUrl: '' },
+      { id: 'tr-6', date: 'D6 · 6/16 (三)', mode: '🚗 私人包車', route: '莫諾波利 → 波利尼亞諾 → 阿爾貝羅貝洛（一日包車）', flightInfo: '8–9 人座小巴全日包車（時間充裕可順遊奧斯圖尼白城，全團約 €450–550）', costGroup: 18500, currency: 'EUR', origCost: 500, note: '待向車行確認', cloudUrl: '' },
+      { id: 'tr-7', date: 'D7 · 6/17 (四)', mode: '🚗 私人包車', route: '莫諾波利 → 巴里機場 BRI（清晨專車接送）', flightInfo: '05:00–05:15 出發（約 45–60 分鐘；08:15 早班機且清晨火車班次少，務必包車或預約計程車）', costGroup: 5920, currency: 'EUR', origCost: 160, note: '務必提前預訂', cloudUrl: '' },
+      { id: 'tr-8', date: 'D7 · 6/17 (四)', mode: '✈️ 飛機', route: '巴里 BRI → 馬爾他 MLA', flightInfo: '瑞安航空 FR 7107 (Malta Air 營運，08:15 → 09:35，約 1h20；PLUS 票價含 20kg 託運，每人 €60.98)', costGroup: 13538, currency: 'EUR', origCost: 365.88, note: '已查價（6人）', cloudUrl: '' },
+      { id: 'tr-9', date: 'D8 · 6/18 (五)', mode: '🚌 巴士', route: '馬爾他瓦萊塔 ↔ 姆迪納 / 藍洞（含機場來回接送）', flightInfo: '當地巴士 / Bolt 叫車分攤（含機場接駁與景點交通；藍洞視海況可能停開）', costGroup: 4440, currency: 'EUR', origCost: 120, note: '預估', cloudUrl: '' },
+      { id: 'tr-10', date: 'D9 · 6/19 (六)', mode: '✈️ 飛機', route: '馬爾他 MLA → 拿坡里 NAP', flightInfo: '瑞安航空 FR 1723 (Malta Air 營運，12:40 → 14:00，約 1h20；PLUS 票價含 20kg 託運，每人 €110.98)', costGroup: 24638, currency: 'EUR', origCost: 665.88, note: '已查價（6人）', cloudUrl: '' },
+      { id: 'tr-11', date: 'D10–D11', mode: '⛴️ 渡輪 / 快艇', route: '拿坡里→龐貝→蘇連多私鐵 ＋ 蘇連多↔卡布里島快艇來回', flightInfo: 'Circumvesuviana 維蘇威私鐵 + 蘇連多碼頭高速快艇往返（每人合計約 €55）', costGroup: 12210, currency: 'EUR', origCost: 330, note: '預估', cloudUrl: '' },
+      { id: 'tr-12', date: 'D12 · 6/22 (二)', mode: '🚗 私人包車', route: '蘇連多 → 波西塔諾 / 阿瑪菲 → 拿坡里中央車站（包車）', flightInfo: '週二 07:30 前出發遊阿瑪菲海岸並送達拿坡里車站（6 月易塞車預留彈性，全團約 €550–650）', costGroup: 22200, currency: 'EUR', origCost: 600, note: '待向車行確認', cloudUrl: '' },
+      { id: 'tr-13', date: 'D12–D15', mode: '🚄 高鐵 / 火車', route: '拿坡里→米蘭高鐵 ＋ 科莫湖來回 ＋ 米蘭機場快線', flightInfo: '義大利高鐵（17:00 後可改期班次約 4.5h，約 €90/人）+ 科莫湖火車 + Malpensa Express €13/人', costGroup: 25900, currency: 'EUR', origCost: 700, note: '建議買可改期票', cloudUrl: '' }
     ];
 
     // =========================================================================
     // 狀態管理與雲端多人同步引擎（方案一）
     // =========================================================================
-    let selectedOptions = { ...PRESETS.comfort };
+    let selectedOptions = { ...PRESETS.latest };
     let customHotelsByStage = {};
     let transportItems = DEFAULT_TRANSPORT_ITEMS.map(item => ({ ...item }));
     let hotelAttachments = {};
     let hotelCloudLinks = {};
     let exchangeRates = { ...DEFAULT_EXCHANGE_RATES };
     let hotelPriceOverrides = {};
+    let checklistState = {};
     let editingTransportAttachment = null;
-    let activePreset = 'comfort';
+    let activePreset = 'latest';
 
     let currentRoomCode = 'EUROPE2027-6P';
     let currentNickname = '旅伴';
@@ -1169,7 +1373,7 @@
         if (sCustom) customHotelsByStage = JSON.parse(sCustom) || {};
         const sSelected = localStorage.getItem(STORAGE_KEY_SELECTED);
         if (sSelected) {
-          selectedOptions = JSON.parse(sSelected) || { ...PRESETS.comfort };
+          selectedOptions = JSON.parse(sSelected) || { ...PRESETS.latest };
           activePreset = null;
         }
         const sTransport = localStorage.getItem(STORAGE_KEY_TRANSPORT);
@@ -1185,6 +1389,8 @@
         if (sRates) exchangeRates = { ...DEFAULT_EXCHANGE_RATES, ...(JSON.parse(sRates) || {}), TWD: 1 };
         const sOverrides = localStorage.getItem(STORAGE_KEY_HOTEL_OVERRIDES);
         if (sOverrides) hotelPriceOverrides = JSON.parse(sOverrides) || {};
+        const sChecklist = localStorage.getItem(STORAGE_KEY_CHECKLIST);
+        if (sChecklist) checklistState = JSON.parse(sChecklist) || {};
       } catch (err) {
         console.warn('讀取本地儲存失敗:', err);
       }
@@ -1212,6 +1418,7 @@
         hotelCloudLinks: hotelCloudLinks,
         exchangeRates: exchangeRates,
         hotelPriceOverrides: hotelPriceOverrides,
+        checklistState: checklistState,
         updatedBy: currentNickname || '旅伴',
         updatedAt: Date.now(),
         lastAction: actionLabel || '更新了行程預算',
@@ -1238,6 +1445,9 @@
         if (data.hotelPriceOverrides && typeof data.hotelPriceOverrides === 'object') {
           hotelPriceOverrides = data.hotelPriceOverrides;
         }
+        if (data.checklistState && typeof data.checklistState === 'object') {
+          checklistState = data.checklistState;
+        }
         if (Array.isArray(data.transportItems)) {
           const localAttachMap = {};
           transportItems.forEach(t => {
@@ -1258,6 +1468,7 @@
         updatePresetButtonStyles();
         renderStages();
         renderTransportSection();
+        renderChecklist();
         renderSummaryAndSchedule();
         updateSyncActivityUI();
         if (sourceLabel) showToast(sourceLabel);
@@ -1275,6 +1486,7 @@
         localStorage.setItem(STORAGE_KEY_HOTEL_CLOUD_LINKS, JSON.stringify(hotelCloudLinks));
         localStorage.setItem(STORAGE_KEY_EXCHANGE_RATES, JSON.stringify(exchangeRates));
         localStorage.setItem(STORAGE_KEY_HOTEL_OVERRIDES, JSON.stringify(hotelPriceOverrides));
+        localStorage.setItem(STORAGE_KEY_CHECKLIST, JSON.stringify(checklistState));
       } catch (err) {
         showToast('瀏覽器儲存空間不足，請減少本機大型附件');
       }
@@ -1573,19 +1785,7 @@
     function copyQuickSyncCode() {
       const payload = buildSyncablePayload('產生同步碼分享');
       const code = encodeSyncCode(payload);
-      const ta = document.createElement('textarea');
-      ta.value = code;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('已複製「目前進度同步碼」，請直接貼到 LINE 群組給旅伴！');
-      } catch (e) {
-        showToast('複製失敗，請重試');
-      }
-      document.body.removeChild(ta);
+      copyPlainTextToClipboard(code, '已複製「目前進度同步碼」，請直接貼到 LINE 群組給旅伴！');
     }
 
     function applyQuickSyncCode() {
@@ -1703,6 +1903,10 @@
         .replace(/'/g, '&#39;');
     }
 
+    function escapeMdCell(str) {
+      return String(str || '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
+    }
+
     function getStageAllOptions(stage) {
       const customList = customHotelsByStage[stage.id] || [];
       return stage.options.concat(customList);
@@ -1718,6 +1922,34 @@
       if (opt.mapUrl && opt.mapUrl.trim()) return opt.mapUrl.trim();
       const query = encodeURIComponent(opt.name + ' ' + city);
       return 'https://www.google.com/maps/search/?api=1&query=' + query;
+    }
+
+    function copyPlainTextToClipboard(text, successMsg) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(successMsg);
+        }).catch(() => {
+          fallbackCopyText(text, successMsg);
+        });
+      } else {
+        fallbackCopyText(text, successMsg);
+      }
+    }
+
+    function fallbackCopyText(text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (err) {
+        showToast('複製失敗，請手動選取內容複製');
+      }
+      document.body.removeChild(textarea);
     }
 
     let toastTimer = null;
@@ -1736,17 +1968,304 @@
     }
 
     function updatePresetButtonStyles() {
+      const btnLat = document.getElementById('btn-preset-latest');
       const btnVal = document.getElementById('btn-preset-value');
       const btnCom = document.getElementById('btn-preset-comfort');
-      if (!btnVal || !btnCom) return;
 
       const activeClass = 'bg-terracotta-600 text-white border-terracotta-600 shadow-sm';
       const inactiveClass = 'bg-white text-slate-700 border-stone-300 hover:bg-stone-50';
 
-      btnVal.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all cursor-pointer ' +
-        (activePreset === 'value' ? activeClass : inactiveClass);
-      btnCom.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all cursor-pointer ' +
-        (activePreset === 'comfort' ? activeClass : inactiveClass);
+      if (btnLat) {
+        btnLat.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all cursor-pointer ' +
+          (activePreset === 'latest' ? activeClass : inactiveClass);
+      }
+      if (btnVal) {
+        btnVal.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all cursor-pointer ' +
+          (activePreset === 'value' ? activeClass : inactiveClass);
+      }
+      if (btnCom) {
+        btnCom.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all cursor-pointer ' +
+          (activePreset === 'comfort' ? activeClass : inactiveClass);
+      }
+    }
+
+    // =========================================================================
+    // 一鍵產生 Markdown (.md) 檔案與預覽視窗
+    // =========================================================================
+    function buildMarkdownDocument(opts) {
+      const options = Object.assign({
+        includeFlights: true,
+        includeGround: true,
+        includeHotels: true,
+        includeDaily: true,
+        includeChecklist: true
+      }, opts || {});
+
+      const b = computeBudgetTotals();
+      const flightItems = transportItems.filter(t => t.mode && t.mode.indexOf('飛機') !== -1);
+      const groundItems = transportItems.filter(t => !t.mode || t.mode.indexOf('飛機') === -1);
+
+      const flightTotalTWD = flightItems.reduce((sum, item) => sum + getTransportEffectiveTWD(item), 0);
+      const groundTotalTWD = groundItems.reduce((sum, item) => sum + getTransportEffectiveTWD(item), 0);
+
+      const md = [];
+      md.push('# 2027 歐洲 16 天團體行程：飛機交通與住宿飯店總表');
+      md.push('');
+      md.push('- **旅遊日期**：2027/6/11 (五) – 6/26 (六)（共 16 天 / 14 晚地面住宿 + 1 晚夜宿機上）');
+      md.push('- **同行人數**：' + GROUP_SIZE + ' 人同行');
+      md.push('- **團隊同步代碼**：`' + currentRoomCode + '`');
+      md.push('- **匯率換算基準**：1 EUR = ' + exchangeRates.EUR + ' TWD｜1 USD = ' + exchangeRates.USD + ' TWD｜1 GBP = ' + exchangeRates.GBP + ' TWD｜1 JPY = ' + exchangeRates.JPY + ' TWD');
+      md.push('- **匯出時間**：' + new Date().toLocaleString('zh-TW'));
+      md.push('');
+
+      // 預算總覽區塊
+      md.push('## 💰 預算總覽（6 人全團 / 平均每人）');
+      md.push('');
+      md.push('| 費用類別 | 6 人全團預估 (TWD) | 平均每人預估 (TWD) | 備註說明 |');
+      md.push('| :--- | ---: | ---: | :--- |');
+      md.push('| **🏨 14 晚地面住宿** | ' + (b.hotelMin === b.hotelMax ? formatTWD(b.hotelMin) : formatTWD(b.hotelMin) + ' – ' + formatTWD(b.hotelMax)) + ' | ' + formatTWD(b.hotelAvg / GROUP_SIZE) + ' | 人均每晚約 ' + formatTWD(b.hotelAvg / GROUP_SIZE / 14) + ' |');
+      md.push('| **✈️ 國際＋歐陸機票** | ' + formatTWD(flightTotalTWD) + ' | ' + formatTWD(flightTotalTWD / GROUP_SIZE) + ' | 共 ' + flightItems.length + ' 段航程 |');
+      md.push('| **🚄 地面交通與包車** | ' + formatTWD(groundTotalTWD) + ' | ' + formatTWD(groundTotalTWD / GROUP_SIZE) + ' | 共 ' + groundItems.length + ' 段高鐵、巴士、快艇與包車 |');
+      md.push('| **📊 住宿＋交通總計** | **' + (b.grandMin === b.grandMax ? formatTWD(b.grandMin) : formatTWD(b.grandMin) + ' – ' + formatTWD(b.grandMax)) + '** | **' + formatTWD(b.grandAvg / GROUP_SIZE) + '** | 含機票、地面交通與 14 晚住宿 |');
+      md.push('');
+
+      // 飛機交通區塊
+      if (options.includeFlights) {
+        md.push('## ✈️ 一、飛機航班與機票明細（6 人合計）');
+        md.push('');
+        if (flightItems.length === 0) {
+          md.push('> 目前無飛機航班項目。');
+          md.push('');
+        } else {
+          md.push('| 日期 / 天數 | 航線 / 項目名稱 | 航班編號與行李規定 | 狀態 | 6 人費用 (TWD) | 人均預估 |');
+          md.push('| :--- | :--- | :--- | :--- | ---: | ---: |');
+          flightItems.forEach(item => {
+            const cur = item.currency || 'TWD';
+            const twd = getTransportEffectiveTWD(item);
+            const perP = Math.round(twd / GROUP_SIZE);
+            const origTag = cur !== 'TWD' ? ' (`' + formatOrigCurrency(item.origCost, cur) + '`)' : '';
+            const linkTag = item.cloudUrl ? ' [憑證](' + item.cloudUrl + ')' : '';
+            md.push(
+              '| ' + escapeMdCell(item.date) +
+              ' | **' + escapeMdCell(item.route) + '**' + linkTag +
+              ' | ' + escapeMdCell(item.flightInfo) +
+              ' | ' + escapeMdCell(item.note || '—') +
+              ' | ' + formatTWD(twd) + origTag +
+              ' | ' + formatTWD(perP) + ' |'
+            );
+          });
+          md.push('');
+          md.push('- **機票小計**：6 人共 **' + formatTWD(flightTotalTWD) + '**（平均每人 **' + formatTWD(flightTotalTWD / GROUP_SIZE) + '**）');
+          md.push('');
+        }
+      }
+
+      // 地面交通與包車區塊
+      if (options.includeGround) {
+        md.push('## 🚄 二、地面交通、渡輪與私人包車明細（6 人合計）');
+        md.push('');
+        if (groundItems.length === 0) {
+          md.push('> 目前無地面交通項目。');
+          md.push('');
+        } else {
+          md.push('| 日期 / 天數 | 交通方式 | 路線 / 項目名稱 | 車次與接駁說明 | 狀態 | 6 人費用 (TWD) | 人均預估 |');
+          md.push('| :--- | :--- | :--- | :--- | :--- | ---: | ---: |');
+          groundItems.forEach(item => {
+            const cur = item.currency || 'TWD';
+            const twd = getTransportEffectiveTWD(item);
+            const perP = Math.round(twd / GROUP_SIZE);
+            const origTag = cur !== 'TWD' ? ' (`' + formatOrigCurrency(item.origCost, cur) + '`)' : '';
+            const linkTag = item.cloudUrl ? ' [單據](' + item.cloudUrl + ')' : '';
+            md.push(
+              '| ' + escapeMdCell(item.date) +
+              ' | ' + escapeMdCell(item.mode) +
+              ' | **' + escapeMdCell(item.route) + '**' + linkTag +
+              ' | ' + escapeMdCell(item.flightInfo) +
+              ' | ' + escapeMdCell(item.note || '—') +
+              ' | ' + formatTWD(twd) + origTag +
+              ' | ' + formatTWD(perP) + ' |'
+            );
+          });
+          md.push('');
+          md.push('- **地面交通小計**：6 人共 **' + formatTWD(groundTotalTWD) + '**（平均每人 **' + formatTWD(groundTotalTWD / GROUP_SIZE) + '**）');
+          md.push('');
+        }
+      }
+
+      // 住宿飯店清單區塊
+      if (options.includeHotels) {
+        md.push('## 🏨 三、各站住宿飯店清單（共 9 站 / 14 晚）');
+        md.push('');
+        md.push('| 天數 | 住宿城市 | 入住 → 退房 | 晚數 | 已選飯店 / 公寓 | 6 人房型配置 | 交通位置與接駁 | 6 人小計 (TWD) |');
+        md.push('| :--- | :--- | :--- | :---: | :--- | :--- | :--- | ---: |');
+
+        STAGES.forEach(stage => {
+          const opt = getSelectedOptionForStage(stage);
+          if (opt) {
+            const p = getHotelEffectivePricing(opt);
+            const subMin = p.twdMin * stage.nights;
+            const subMax = p.twdMax * stage.nights;
+            const subStr = subMin === subMax ? formatTWD(subMin) : formatTWD(subMin) + ' – ' + formatTWD(subMax);
+            const origStr = p.currency !== 'TWD' ? ' (`' + formatOrigCurrency(p.origMin * stage.nights, p.currency) + '`)' : '';
+            const mapsUrl = getGoogleMapsUrl(opt, stage.city);
+            const cLink = hotelCloudLinks[opt.code];
+            const linkPart = '（[地圖](' + mapsUrl + ')' + (cLink && cLink.url ? '｜[單據](' + cLink.url + ')' : '') + '）';
+
+            md.push(
+              '| ' + escapeMdCell(stage.dayBadge) +
+              ' | ' + escapeMdCell(stage.city.split(' ')[0]) +
+              ' | ' + escapeMdCell(stage.dateRange) +
+              ' | ' + stage.nights +
+              ' | **[' + escapeMdCell(opt.code) + '] ' + escapeMdCell(opt.name) + '**' + linkPart +
+              ' | ' + escapeMdCell(opt.roomConfig) +
+              ' | ' + escapeMdCell(opt.transitLocation) +
+              ' | ' + subStr + origStr + ' |'
+            );
+          } else {
+            md.push(
+              '| ' + escapeMdCell(stage.dayBadge) +
+              ' | ' + escapeMdCell(stage.city.split(' ')[0]) +
+              ' | ' + escapeMdCell(stage.dateRange) +
+              ' | ' + stage.nights +
+              ' | *尚未選擇飯店* | — | — | — |'
+            );
+          }
+        });
+        md.push('');
+      }
+
+      // 16 天逐日對照表
+      if (options.includeDaily) {
+        md.push('## 📅 四、16 天逐日住宿與行程對照表');
+        md.push('');
+        md.push('| 天數 / 日期 | 住宿城市 | 當晚住宿飯店 / 航班狀態 | 6 人房型 | 單晚預估 (6人) |');
+        md.push('| :--- | :--- | :--- | :--- | ---: |');
+
+        STAGES.forEach(stage => {
+          const opt = getSelectedOptionForStage(stage);
+          stage.days.forEach((d, idx) => {
+            const stayNote = stage.nights > 1 ? '（第 ' + (idx + 1) + '/' + stage.nights + ' 晚）' : '';
+            if (opt) {
+              const p = getHotelEffectivePricing(opt);
+              const nightlyText = p.twdMin === p.twdMax ? formatTWD(p.twdMin) : formatTWD(p.twdMin) + ' – ' + formatTWD(p.twdMax);
+              md.push(
+                '| ' + d.day + ' · ' + d.date +
+                ' | ' + escapeMdCell(stage.city.split(' ')[0]) + stayNote +
+                ' | [' + escapeMdCell(opt.code) + '] ' + escapeMdCell(opt.name) +
+                ' | ' + escapeMdCell(opt.roomConfig) +
+                ' | ' + nightlyText + ' |'
+              );
+            } else {
+              md.push('| ' + d.day + ' · ' + d.date + ' | ' + escapeMdCell(stage.city.split(' ')[0]) + ' | *尚未選擇* | — | — |');
+            }
+          });
+        });
+
+        md.push('| D15 · 6/25 (五) | 返程航班 | ✈️ 夜宿機上（09:20 米蘭 MXP → 11:25 哥本哈根 CPH，轉機 1h20m，12:45 → 東京 HND，行李直掛） | — | — |');
+        md.push('| D16 · 6/26 (六) | 台北 | 🏠 07:55 抵羽田轉長榮 BR191（12:40 HND → 15:05 抵台北松山 TSA），平安回家 | — | — |');
+        md.push('');
+      }
+
+      // 行前待辦清單
+      if (options.includeChecklist) {
+        md.push('## ✅ 五、行前確認與重要待辦清單');
+        md.push('');
+        PRE_TRIP_CHECKLIST.forEach(item => {
+          const box = checklistState[item.id] ? '[x]' : '[ ]';
+          md.push('- ' + box + ' **' + item.title + '**：' + item.desc);
+        });
+        md.push('');
+      }
+
+      return md.join('\n');
+    }
+
+    function getMarkdownModalOptions() {
+      const f = document.getElementById('md-opt-flights');
+      if (!f) {
+        return { includeFlights: true, includeGround: true, includeHotels: true, includeDaily: true, includeChecklist: true };
+      }
+      return {
+        includeFlights: document.getElementById('md-opt-flights').checked,
+        includeGround: document.getElementById('md-opt-ground').checked,
+        includeHotels: document.getElementById('md-opt-hotels').checked,
+        includeDaily: document.getElementById('md-opt-daily').checked,
+        includeChecklist: document.getElementById('md-opt-checklist').checked
+      };
+    }
+
+    function refreshMarkdownPreview() {
+      const ta = document.getElementById('markdown-preview-textarea');
+      if (!ta) return;
+      ta.value = buildMarkdownDocument(getMarkdownModalOptions());
+    }
+
+    function openMarkdownModal() {
+      refreshMarkdownPreview();
+      const modal = document.getElementById('markdown-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeMarkdownModal() {
+      const modal = document.getElementById('markdown-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyMarkdownText() {
+      const mdText = buildMarkdownDocument(getMarkdownModalOptions());
+      copyPlainTextToClipboard(mdText, '已複製完整 Markdown (.md) 內容，可直接貼入 Notion / HackMD / Obsidian！');
+    }
+
+    function downloadMarkdownFile() {
+      const mdText = buildMarkdownDocument(getMarkdownModalOptions());
+      const blob = new Blob([mdText], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '2027歐洲16天_飛機交通與住宿飯店清單_' + new Date().toISOString().slice(0, 10) + '.md';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已一鍵下載「2027歐洲16天_飛機交通與住宿飯店清單.md」！');
+    }
+
+    // =========================================================================
+    // 行前確認與待辦清單渲染與切換
+    // =========================================================================
+    function renderChecklist() {
+      const container = document.getElementById('checklist-container');
+      const badge = document.getElementById('checklist-progress-badge');
+      if (!container) return;
+
+      let doneCount = 0;
+      container.innerHTML = PRE_TRIP_CHECKLIST.map(item => {
+        const isDone = !!checklistState[item.id];
+        if (isDone) doneCount += 1;
+        return (
+          '<label class="p-4 flex items-start gap-3 cursor-pointer hover:bg-stone-50/80 transition-colors select-none ' + (isDone ? 'bg-emerald-50/30' : '') + '">' +
+            '<input type="checkbox" ' + (isDone ? 'checked' : '') + ' onchange="toggleChecklistItem(\'' + item.id + '\')" ' +
+              'class="mt-1 w-4 h-4 rounded accent-emerald-600 cursor-pointer shrink-0" />' +
+            '<div class="min-w-0 flex-1">' +
+              '<div class="text-sm font-bold ' + (isDone ? 'line-through text-stone-400' : 'text-slate-900') + '">' + escapeHtml(item.title) + '</div>' +
+              '<div class="text-xs mt-0.5 leading-relaxed ' + (isDone ? 'text-stone-400' : 'text-stone-600') + '">' + escapeHtml(item.desc) + '</div>' +
+            '</div>' +
+          '</label>'
+        );
+      }).join('');
+
+      if (badge) {
+        badge.textContent = doneCount + ' / ' + PRE_TRIP_CHECKLIST.length + ' 已完成';
+      }
+    }
+
+    function toggleChecklistItem(id) {
+      checklistState[id] = !checklistState[id];
+      const item = PRE_TRIP_CHECKLIST.find(c => c.id === id);
+      saveState((checklistState[id] ? '完成了待辦「' : '取消勾選待辦「') + (item ? item.title : id) + '」');
+      renderChecklist();
     }
 
     // =========================================================================
@@ -1805,7 +2324,7 @@
       renderStages();
       renderTransportSection();
       renderSummaryAndSchedule();
-      showToast('已恢復預設參考匯率');
+      showToast('已恢復預設參考匯率（1 EUR = 37 TWD）');
     }
 
     function findHotelOptionByCode(code) {
@@ -1921,7 +2440,12 @@
       if (!PRESETS[presetKey]) return;
       selectedOptions = { ...PRESETS[presetKey] };
       activePreset = presetKey;
-      const label = presetKey === 'value' ? '套用高 CP 值務實組合' : '套用交通零距離組合';
+      const labelMap = {
+        latest: '套用最新行程首選組合',
+        value: '套用高 CP 值務實組合',
+        comfort: '套用交通零距離組合'
+      };
+      const label = labelMap[presetKey] || '套用預設組合';
       saveState(label);
       updatePresetButtonStyles();
       renderStages();
@@ -2347,10 +2871,10 @@
 
     function resetTransportItems() {
       transportItems = DEFAULT_TRANSPORT_ITEMS.map(item => ({ ...item }));
-      saveState('重置了 13 段初始交通預估');
+      saveState('重置了 13 段最新交通預估');
       renderTransportSection();
       renderSummaryAndSchedule();
-      showToast('已恢復 13 段初始交通預估');
+      showToast('已恢復 13 段最新交通預估');
     }
 
     function openTransportModal(editId) {
@@ -2575,7 +3099,8 @@
         hotelCloudLinks: hotelCloudLinks,
         hotelAttachments: hotelAttachments,
         exchangeRates: exchangeRates,
-        hotelPriceOverrides: hotelPriceOverrides
+        hotelPriceOverrides: hotelPriceOverrides,
+        checklistState: checklistState
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -2603,11 +3128,13 @@
           if (data.hotelAttachments) hotelAttachments = data.hotelAttachments;
           if (data.exchangeRates) exchangeRates = { ...DEFAULT_EXCHANGE_RATES, ...data.exchangeRates, TWD: 1 };
           if (data.hotelPriceOverrides) hotelPriceOverrides = data.hotelPriceOverrides;
+          if (data.checklistState) checklistState = data.checklistState;
           activePreset = null;
           saveState('匯入了 JSON 備份還原資料');
           updatePresetButtonStyles();
           renderTransportSection();
           renderStages();
+          renderChecklist();
           renderSummaryAndSchedule();
           closeAttachmentGuideModal();
           showToast('已成功還原備份資料並同步！');
@@ -2722,14 +3249,14 @@
         '<tr class="bg-stone-50/70">' +
           '<td class="py-2.5 px-3 font-bold text-slate-800 whitespace-nowrap">D15 · 6/25 (五)</td>' +
           '<td class="py-2.5 px-3 whitespace-nowrap text-slate-700">返程航班</td>' +
-          '<td class="py-2.5 px-3 text-xs text-stone-600">✈️ 夜宿機上（米蘭 MXP → 哥本哈根 CPH → 東京 HND）</td>' +
+          '<td class="py-2.5 px-3 text-xs text-stone-600">✈️ 夜宿機上（09:20 米蘭 MXP → 11:25 哥本哈根 CPH，轉機 1h20m，12:45 → 東京 HND，行李直掛）</td>' +
           '<td class="py-2.5 px-3 text-xs text-stone-400">—</td>' +
           '<td class="py-2.5 px-3 text-right text-xs text-stone-400">—</td>' +
         '</tr>' +
         '<tr class="bg-stone-50/70">' +
           '<td class="py-2.5 px-3 font-bold text-slate-800 whitespace-nowrap">D16 · 6/26 (六)</td>' +
           '<td class="py-2.5 px-3 whitespace-nowrap text-slate-700">台北</td>' +
-          '<td class="py-2.5 px-3 text-xs text-stone-600">🏠 15:05 抵達台北松山機場，平安回家</td>' +
+          '<td class="py-2.5 px-3 text-xs text-stone-600">🏠 07:55 抵羽田轉長榮 BR191（12:40 HND → 15:05 抵台北松山 TSA），平安回家</td>' +
           '<td class="py-2.5 px-3 text-xs text-stone-400">—</td>' +
           '<td class="py-2.5 px-3 text-right text-xs text-stone-400">—</td>' +
         '</tr>';
@@ -2738,7 +3265,7 @@
     }
 
     // =========================================================================
-    // 複製 LINE / Markdown 清單
+    // 複製 LINE 清單
     // =========================================================================
     function copySummaryToClipboard() {
       const b = computeBudgetTotals();
@@ -2788,20 +3315,7 @@
       lines.push('• 機票＋交通全團：' + formatTWD(b.transportTotal) + '（人均約 ' + formatTWD(b.transportTotal / GROUP_SIZE) + '）');
       lines.push('• 住宿＋交通總計：' + formatTWD(b.grandMin) + ' – ' + formatTWD(b.grandMax) + '（人均約 ' + formatTWD(b.grandAvg / GROUP_SIZE) + '）');
 
-      const text = lines.join('\n');
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      try {
-        document.execCommand('copy');
-        showToast('已複製完整住宿與交通清單，可直接貼到 LINE 群組！');
-      } catch (err) {
-        showToast('複製失敗，請手動選取表格複製');
-      }
-      document.body.removeChild(textarea);
+      copyPlainTextToClipboard(lines.join('\n'), '已複製 LINE 精簡版摘要，可直接貼到群組！');
     }
 
     // =========================================================================
@@ -2843,12 +3357,12 @@
         '<tr class="border-b border-stone-200 bg-stone-50">' +
           '<td class="py-2 px-2 font-bold whitespace-nowrap">D15 · 6/25 (五)</td>' +
           '<td class="py-2 px-2 font-semibold">返程航班</td>' +
-          '<td colspan="3" class="py-2 px-2 text-xs text-stone-600">✈️ 夜宿機上（米蘭 MXP → 哥本哈根 CPH → 東京 HND）</td>' +
+          '<td colspan="3" class="py-2 px-2 text-xs text-stone-600">✈️ 夜宿機上（09:20 米蘭 MXP → 11:25 哥本哈根 CPH，轉機 1h20m，12:45 → 東京 HND，行李直掛）</td>' +
         '</tr>' +
         '<tr class="border-b border-stone-200 bg-stone-50">' +
           '<td class="py-2 px-2 font-bold whitespace-nowrap">D16 · 6/26 (六)</td>' +
           '<td class="py-2 px-2 font-semibold">台北</td>' +
-          '<td colspan="3" class="py-2 px-2 text-xs text-stone-600">🏠 15:05 抵達台北松山機場，平安回家</td>' +
+          '<td colspan="3" class="py-2 px-2 text-xs text-stone-600">🏠 07:55 抵羽田轉長榮 BR191（12:40 HND → 15:05 抵台北松山 TSA），平安回家</td>' +
         '</tr>';
 
       const transportRows = transportItems.map(item => {
@@ -2865,6 +3379,11 @@
             '<td class="py-1.5 px-2 text-right font-semibold whitespace-nowrap">' + formatTWD(twd) + origSub + '</td>' +
           '</tr>'
         );
+      }).join('');
+
+      const checklistRows = PRE_TRIP_CHECKLIST.map(item => {
+        const mark = checklistState[item.id] ? '☑' : '☐';
+        return '<li class="text-[11px] leading-relaxed"><span class="font-bold">' + mark + ' ' + escapeHtml(item.title) + '：</span>' + escapeHtml(item.desc) + '</li>';
       }).join('');
 
       return (
@@ -2911,6 +3430,10 @@
               '<tbody>' + transportRows + '</tbody>' +
             '</table>' +
           '</div>' +
+          '<div>' +
+            '<h2 class="font-serif font-bold text-base mb-2">三、行前確認與待辦清單</h2>' +
+            '<ul class="space-y-1 text-stone-700">' + checklistRows + '</ul>' +
+          '</div>' +
         '</div>'
       );
     }
@@ -2940,6 +3463,7 @@
     // =========================================================================
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        closeMarkdownModal();
         closeSyncModal();
         closeCustomHotelModal();
         closeTransportModal();
@@ -2959,6 +3483,7 @@
       updatePresetButtonStyles();
       renderStages();
       renderTransportSection();
+      renderChecklist();
       renderSummaryAndSchedule();
       initCloudSync();
     });
