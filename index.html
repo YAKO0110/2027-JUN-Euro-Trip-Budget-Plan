@@ -397,18 +397,19 @@
     </div>
   </div>
 
-  <!-- Modal 1：新增自訂飯店 / 公寓 -->
+  <!-- Modal 1：新增 / 編輯飯店與公寓資訊 -->
   <div id="custom-hotel-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl border border-stone-200 shadow-xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
         <div>
-          <span class="text-xs font-bold text-amber-300 uppercase tracking-wider">Add Custom Stay</span>
+          <span id="custom-modal-kicker" class="text-xs font-bold text-amber-300 uppercase tracking-wider">Add / Edit Stay</span>
           <h3 id="custom-modal-title" class="font-serif text-lg font-bold mt-0.5">新增自訂飯店 / 公寓</h3>
         </div>
         <button type="button" onclick="closeCustomHotelModal()" class="text-stone-300 hover:text-white p-1 rounded-lg hover:bg-slate-800 cursor-pointer">✕</button>
       </div>
       <form id="custom-hotel-form" onsubmit="submitCustomHotel(event)" class="p-6 overflow-y-auto space-y-4">
         <input type="hidden" id="custom-stage-id" />
+        <input type="hidden" id="custom-edit-code" />
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">飯店 / 公寓名稱 <span class="text-rose-500">*</span></label>
           <input type="text" id="custom-name" required placeholder="例如：Starhotels Echo 或 AirBnB 海景三房公寓"
@@ -430,6 +431,18 @@
           <label class="block text-xs font-bold text-slate-700 mb-1">相對於車站 / 機場交通位置 <span class="text-rose-500">*</span></label>
           <input type="text" id="custom-transit" required placeholder="例如：距中央車站步行 3 分鐘、有電梯"
             class="w-full px-3.5 py-2 text-sm rounded-xl border border-stone-300 focus:outline-none focus:border-terracotta-600" />
+        </div>
+        <div class="bg-indigo-50/60 p-3.5 rounded-xl border border-indigo-200/80 space-y-1.5">
+          <label class="block text-xs font-bold text-indigo-950">🏷️ 訂房來源說明（訂房平台 / 官網 / 訂單編號與取消政策）</label>
+          <input type="text" id="custom-booking-source" placeholder="例如：Booking.com（Genius 方案，2027/6/1 前免費取消）或 官網直訂"
+            class="w-full px-3 py-1.5 text-xs rounded-lg border border-stone-300 bg-white focus:outline-none focus:border-indigo-600" />
+          <div class="flex flex-wrap gap-1.5 pt-0.5">
+            <button type="button" onclick="fillBookingSourceQuick('Booking.com（可免費取消）')" class="text-[11px] px-2 py-0.5 rounded bg-white border border-indigo-200 text-indigo-800 hover:bg-indigo-100 cursor-pointer">+ Booking.com</button>
+            <button type="button" onclick="fillBookingSourceQuick('Agoda（延後付款／可免費取消）')" class="text-[11px] px-2 py-0.5 rounded bg-white border border-indigo-200 text-indigo-800 hover:bg-indigo-100 cursor-pointer">+ Agoda</button>
+            <button type="button" onclick="fillBookingSourceQuick('Hotels.com')" class="text-[11px] px-2 py-0.5 rounded bg-white border border-indigo-200 text-indigo-800 hover:bg-indigo-100 cursor-pointer">+ Hotels.com</button>
+            <button type="button" onclick="fillBookingSourceQuick('Airbnb 整層包棟')" class="text-[11px] px-2 py-0.5 rounded bg-white border border-indigo-200 text-indigo-800 hover:bg-indigo-100 cursor-pointer">+ Airbnb</button>
+            <button type="button" onclick="fillBookingSourceQuick('飯店官網會員直訂')" class="text-[11px] px-2 py-0.5 rounded bg-white border border-indigo-200 text-indigo-800 hover:bg-indigo-100 cursor-pointer">+ 官網直訂</button>
+          </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
@@ -477,9 +490,14 @@
           <input type="text" id="custom-hotel-attach-note" placeholder="附件備註（例如：Booking 編號、免費取消期限）"
             class="w-full px-3 py-1.5 text-xs rounded-lg border border-stone-300 bg-white focus:outline-none focus:border-terracotta-600" />
         </div>
-        <div class="pt-3 flex justify-end gap-2 border-t border-stone-100">
-          <button type="button" onclick="closeCustomHotelModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 cursor-pointer">取消</button>
-          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-terracotta-600 hover:bg-terracotta-700 text-white cursor-pointer">新增並選取</button>
+        <div class="pt-3 flex items-center justify-between gap-2 border-t border-stone-100">
+          <button type="button" id="btn-reset-builtin-hotel" onclick="resetBuiltinHotelEdit()" class="hidden text-xs font-semibold text-rose-600 hover:underline cursor-pointer">
+            恢復預設飯店資訊
+          </button>
+          <div class="flex gap-2 ml-auto">
+            <button type="button" onclick="closeCustomHotelModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 cursor-pointer">取消</button>
+            <button type="submit" id="btn-submit-hotel-form" class="px-5 py-2 rounded-xl text-sm font-semibold bg-terracotta-600 hover:bg-terracotta-700 text-white cursor-pointer">新增並選取</button>
+          </div>
         </div>
       </form>
     </div>
@@ -786,6 +804,8 @@
     const STORAGE_KEY_GAS_URL = 'europe_trip_2027_gas_url_v1';
     const STORAGE_KEY_EXCHANGE_RATES = 'europe_trip_2027_exchange_rates_v2';
     const STORAGE_KEY_HOTEL_OVERRIDES = 'europe_trip_2027_hotel_overrides_v1';
+    const STORAGE_KEY_HOTEL_INFO_EDITS = 'europe_trip_2027_hotel_info_edits_v1';
+    const STORAGE_KEY_DELETED_HOTELS = 'europe_trip_2027_deleted_hotels_v1';
     const STORAGE_KEY_CHECKLIST = 'europe_trip_2027_checklist_v1';
     const MAX_ATTACHMENT_BYTES = 1.8 * 1024 * 1024;
 
@@ -834,6 +854,7 @@
           {
             code: 'D1-P',
             name: '東橫INN 東京羽田機場2號店 (Toyoko Inn Tokyo Haneda Airport No.2)',
+            bookingSource: '旅遊規劃器已選（東橫INN 官網／訂房平台比價）',
             tag: '✅ 旅遊規劃器已選 · 高 CP 值',
             transitLocation: '距京急線「大鳥居站」步行 4 分鐘（搭京急機場線 5 分鐘直達羽田 T3 航廈）',
             roomConfig: '雙人房 × 3 間',
@@ -881,6 +902,7 @@
           {
             code: 'D2-B',
             name: 'Four Points Flex by Sheraton Copenhagen Airport',
+            bookingSource: '旅遊規劃器已選（Marriott 萬豪官網／訂房平台）',
             tag: '✅ 旅遊規劃器已選 · 機場步行圈',
             transitLocation: '距機場航廈步行約 8–10 分鐘（或搭 1 站輕軌）',
             roomConfig: '雙人房 × 3 間',
@@ -919,6 +941,7 @@
           {
             code: 'D3-P',
             name: 'Jr Hotels Oriente Bari',
+            bookingSource: '旅遊規劃器已選（Booking.com／訂房平台）',
             tag: '✅ 旅遊規劃器已選 · 市中心四星',
             transitLocation: '位於巴里市中心（Corso Cavour），離老城與碼頭近，步行約 8 分鐘至中央車站',
             roomConfig: '雙人房 × 3 間',
@@ -966,6 +989,7 @@
           {
             code: 'D4-P',
             name: 'Al Primo Vico',
+            bookingSource: '旅遊規劃器已選（Booking.com／訂房平台）',
             tag: '✅ 旅遊規劃器已選 · 車站 5 分鐘',
             transitLocation: '馬泰拉火車站／巴士站步行 5 分鐘（免拖行李爬階梯），步行約 8 分鐘即達 Sassi 石窟區',
             roomConfig: '雙人房 × 3 間',
@@ -1016,6 +1040,7 @@
           {
             code: 'D5-P',
             name: 'Sweet SN Suite (Junior Suite con Idromassaggio & Apartment)',
+            bookingSource: '旅遊規劃器已選（Booking.com／公寓直訂）',
             tag: '✅ 旅遊規劃器已選 · 雙臥公寓＋雙人房',
             transitLocation: '靠近莫諾波利火車站，離老城區不遠，方便包車接送與海邊散步',
             roomConfig: '雙臥室公寓 × 1 ＋ 雙人房 × 1',
@@ -1066,6 +1091,7 @@
           {
             code: 'D7-P',
             name: 'Mulberry Suites by The LVH Collection',
+            bookingSource: '旅遊規劃器已選（Booking.com／精品套房）',
             tag: '✅ 旅遊規劃器已選 · 精品套房',
             transitLocation: '靠近瓦萊塔市中心，環境安靜，步行可達舊薄荷街、大教堂與巴士總站',
             roomConfig: '雙人房 × 3 間',
@@ -1113,6 +1139,7 @@
           {
             code: 'D9-P',
             name: 'Kalipè B&B',
+            bookingSource: '旅遊規劃器已選（Booking.com 民宿）',
             tag: '✅ 旅遊規劃器已選 · 雙人＋四人房',
             transitLocation: '拿坡里市區旅宿（房東親切、回覆迅速，方便隔日前往車站搭 Circumvesuviana 去龐貝）',
             roomConfig: '雙人房 × 1 ＋ 四人房 × 1',
@@ -1163,6 +1190,7 @@
           {
             code: 'D10-P',
             name: 'CiaoSud Apartments',
+            bookingSource: '旅遊規劃器已選（Booking.com 公寓）',
             tag: '✅ 旅遊規劃器已選 · 舊城中心＋露臺早餐',
             transitLocation: '位於蘇連多舊城區中心，露臺供應早餐，步行可達車站、巴士站與卡布里快艇碼頭',
             roomConfig: '雙臥房（雙人床 × 3，6 人入住）',
@@ -1214,6 +1242,7 @@
           {
             code: 'D12-P',
             name: 'Easylife Milano Schiaparelli 2 Centrale（三臥室大露台公寓）',
+            bookingSource: '旅遊規劃器已選（Easylife 官網／Booking.com）',
             tag: '✅ 旅遊規劃器已選 · 三臥室＋大露台',
             transitLocation: '步行 8 分鐘內到米蘭中央車站、地鐵站與馬爾彭薩機場巴士站；附大露台',
             roomConfig: '三臥室整層公寓（6 人同行）',
@@ -1300,6 +1329,8 @@
     let hotelCloudLinks = {};
     let exchangeRates = { ...DEFAULT_EXCHANGE_RATES };
     let hotelPriceOverrides = {};
+    let hotelInfoEdits = {};
+    let deletedHotelCodes = {};
     let checklistState = {};
     let editingTransportAttachment = null;
     let activePreset = 'confirmed';
@@ -1361,6 +1392,10 @@
         if (sRates) exchangeRates = { ...DEFAULT_EXCHANGE_RATES, ...(JSON.parse(sRates) || {}), TWD: 1 };
         const sOverrides = localStorage.getItem(STORAGE_KEY_HOTEL_OVERRIDES);
         if (sOverrides) hotelPriceOverrides = JSON.parse(sOverrides) || {};
+        const sInfoEdits = localStorage.getItem(STORAGE_KEY_HOTEL_INFO_EDITS);
+        if (sInfoEdits) hotelInfoEdits = JSON.parse(sInfoEdits) || {};
+        const sDeleted = localStorage.getItem(STORAGE_KEY_DELETED_HOTELS);
+        if (sDeleted) deletedHotelCodes = JSON.parse(sDeleted) || {};
         const sChecklist = localStorage.getItem(STORAGE_KEY_CHECKLIST);
         if (sChecklist) checklistState = JSON.parse(sChecklist) || {};
       } catch (err) {
@@ -1390,6 +1425,8 @@
         hotelCloudLinks: hotelCloudLinks,
         exchangeRates: exchangeRates,
         hotelPriceOverrides: hotelPriceOverrides,
+        hotelInfoEdits: hotelInfoEdits,
+        deletedHotelCodes: deletedHotelCodes,
         checklistState: checklistState,
         updatedBy: currentNickname || '旅伴',
         updatedAt: Date.now(),
@@ -1416,6 +1453,12 @@
         }
         if (data.hotelPriceOverrides && typeof data.hotelPriceOverrides === 'object') {
           hotelPriceOverrides = data.hotelPriceOverrides;
+        }
+        if (data.hotelInfoEdits && typeof data.hotelInfoEdits === 'object') {
+          hotelInfoEdits = data.hotelInfoEdits;
+        }
+        if (data.deletedHotelCodes && typeof data.deletedHotelCodes === 'object') {
+          deletedHotelCodes = data.deletedHotelCodes;
         }
         if (data.checklistState && typeof data.checklistState === 'object') {
           checklistState = data.checklistState;
@@ -1458,6 +1501,8 @@
         localStorage.setItem(STORAGE_KEY_HOTEL_CLOUD_LINKS, JSON.stringify(hotelCloudLinks));
         localStorage.setItem(STORAGE_KEY_EXCHANGE_RATES, JSON.stringify(exchangeRates));
         localStorage.setItem(STORAGE_KEY_HOTEL_OVERRIDES, JSON.stringify(hotelPriceOverrides));
+        localStorage.setItem(STORAGE_KEY_HOTEL_INFO_EDITS, JSON.stringify(hotelInfoEdits));
+        localStorage.setItem(STORAGE_KEY_DELETED_HOTELS, JSON.stringify(deletedHotelCodes));
         localStorage.setItem(STORAGE_KEY_CHECKLIST, JSON.stringify(checklistState));
       } catch (err) {
         showToast('瀏覽器儲存空間不足，請減少本機大型附件');
@@ -1889,7 +1934,23 @@
 
     function getStageAllOptions(stage) {
       const customList = customHotelsByStage[stage.id] || [];
-      return stage.options.concat(customList);
+      const merged = stage.options.concat(customList)
+        .filter(opt => !deletedHotelCodes[opt.code])
+        .map(opt => {
+          const edit = hotelInfoEdits[opt.code];
+          if (!edit) return opt;
+          return {
+            ...opt,
+            name: edit.name !== undefined ? edit.name : opt.name,
+            tag: edit.tag !== undefined ? edit.tag : opt.tag,
+            transitLocation: edit.transitLocation !== undefined ? edit.transitLocation : opt.transitLocation,
+            roomConfig: edit.roomConfig !== undefined ? edit.roomConfig : opt.roomConfig,
+            bookingSource: edit.bookingSource !== undefined ? edit.bookingSource : opt.bookingSource,
+            mapUrl: edit.mapUrl !== undefined ? edit.mapUrl : opt.mapUrl,
+            isEdited: !opt.isCustom
+          };
+        });
+      return merged;
     }
 
     function getSelectedOptionForStage(stage) {
@@ -2268,10 +2329,13 @@
               'class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-stone-100 hover:bg-stone-200/70 text-stone-600 font-medium transition-colors cursor-pointer">' +
               '<span>📎 本機檔案</span></button>';
 
-          const deleteCustomHtml = opt.isCustom
-            ? '<button type="button" onclick="event.stopPropagation(); deleteCustomHotel(\'' + stage.id + '\', \'' + escapeHtml(opt.code) + '\')" ' +
-              'class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-rose-600 hover:bg-rose-50 font-medium cursor-pointer">🗑️ 刪除</button>'
-            : '';
+          const editHotelInfoBtn = '<button type="button" onclick="event.stopPropagation(); openEditHotelModal(\'' + stage.id + '\', \'' + escapeHtml(opt.code) + '\')" ' +
+            'class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-stone-300/80 font-semibold transition-colors cursor-pointer">' +
+            '<span>✏️ 編輯資訊</span></button>';
+
+          const deleteHotelBtn = '<button type="button" onclick="event.stopPropagation(); deleteHotelOption(\'' + stage.id + '\', \'' + escapeHtml(opt.code) + '\')" ' +
+            'class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 font-medium transition-colors cursor-pointer">' +
+            '<span>🗑️ 刪除</span></button>';
 
           const noteLines = [];
           if (cloudLink && cloudLink.note) noteLines.push('☁️ 單據備註：' + escapeHtml(cloudLink.note));
@@ -2296,18 +2360,24 @@
                       (isDimmedOut ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-stone-200/70 text-stone-500">未採用</span>' : '') +
                       (opt.isCustom ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">手動新增</span>' : '') +
                     '</div>' +
-                    '<h4 class="font-bold text-sm sm:text-base mt-1 ' + (isDimmedOut ? 'text-stone-400 line-through decoration-stone-400' : 'text-slate-900') + '">' + escapeHtml(opt.name) + '</h4>' +
+                    '<h4 class="font-bold text-sm sm:text-base mt-1 ' + (isDimmedOut ? 'text-stone-400 line-through decoration-stone-400' : 'text-slate-900') + '">' + escapeHtml(opt.name) +
+                      (opt.isEdited ? ' <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 align-middle">已編輯</span>' : '') +
+                    '</h4>' +
                     '<p class="text-xs mt-1 ' + (isDimmedOut ? 'text-stone-400 line-through decoration-stone-300' : 'text-stone-600') + '">📍 <strong>交通位置：</strong>' + escapeHtml(opt.transitLocation) + '</p>' +
                     '<p class="text-xs mt-0.5 ' + (isDimmedOut ? 'text-stone-400 line-through decoration-stone-300' : 'text-stone-500') + '">🛏️ <strong>6 人房型：</strong>' + escapeHtml(opt.roomConfig) + '</p>' +
+                    '<p class="text-xs mt-0.5 ' + (isDimmedOut ? 'text-stone-400 line-through decoration-stone-300' : 'text-indigo-900/90') + '">🏷️ <strong>訂房來源：</strong>' +
+                      (opt.bookingSource ? escapeHtml(opt.bookingSource) : '<span class="text-stone-400 italic">尚未填寫（點「✏️ 編輯資訊」補充）</span>') +
+                    '</p>' +
                     '<div class="flex flex-wrap items-center gap-2 mt-2.5 text-xs ' + (isDimmedOut ? 'opacity-65' : '') + '">' +
                       '<a href="' + escapeHtml(mapsUrl) + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" ' +
                         'class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-semibold transition-colors">' +
                         '<span>🗺️ Google Maps 定位</span>' +
                       '</a>' +
+                      editHotelInfoBtn +
                       editPriceBtn +
                       cloudLinkHtml +
                       attachHtml +
-                      deleteCustomHtml +
+                      deleteHotelBtn +
                     '</div>' +
                     notesHtml +
                   '</div>' +
@@ -2366,11 +2436,17 @@
             '<div class="p-4 sm:p-5 space-y-3">' +
               '<div class="text-xs text-stone-600 bg-ivory px-3.5 py-2 rounded-xl border border-stone-200/70">💡 ' + escapeHtml(stage.tip) + '</div>' +
               optionsSectionHTML +
-              '<div class="pt-1">' +
+              '<div class="pt-1 flex flex-col sm:flex-row gap-2">' +
                 '<button type="button" onclick="openCustomHotelModal(\'' + stage.id + '\')" ' +
-                  'class="w-full py-2 px-3 rounded-xl border border-dashed border-stone-300 hover:border-terracotta-600 hover:bg-terracotta-50/30 text-xs font-semibold text-stone-600 hover:text-terracotta-700 transition-colors cursor-pointer">' +
+                  'class="flex-1 py-2 px-3 rounded-xl border border-dashed border-stone-300 hover:border-terracotta-600 hover:bg-terracotta-50/30 text-xs font-semibold text-stone-600 hover:text-terracotta-700 transition-colors cursor-pointer">' +
                   '＋ 新增「' + escapeHtml(stage.city.split(' ')[0]) + '」自訂飯店 / 公寓選項' +
                 '</button>' +
+                (stage.options.some(o => deletedHotelCodes[o.code])
+                  ? '<button type="button" onclick="restoreDeletedHotelsForStage(\'' + stage.id + '\')" ' +
+                    'class="py-2 px-3 rounded-xl border border-stone-300 bg-stone-50 hover:bg-stone-100 text-xs font-semibold text-stone-600 hover:text-slate-900 transition-colors cursor-pointer shrink-0">' +
+                    '↩️ 還原已刪除預設飯店' +
+                    '</button>'
+                  : '') +
               '</div>' +
             '</div>' +
           '</div>'
@@ -2417,19 +2493,86 @@
     }
 
     // =========================================================================
-    // 手動新增 / 刪除自訂飯店
+    // 新增、編輯、修改與刪除各站飯店資訊（支援內建與自訂飯店 + 訂房來源）
     // =========================================================================
+    function fillBookingSourceQuick(text) {
+      const input = document.getElementById('custom-booking-source');
+      if (!input) return;
+      const cur = input.value.trim();
+      input.value = cur ? (cur + '｜' + text) : text;
+      input.focus();
+    }
+
     function openCustomHotelModal(stageId) {
       const stage = STAGES.find(s => s.id === stageId);
       if (!stage) return;
       document.getElementById('custom-hotel-form').reset();
       document.getElementById('custom-stage-id').value = stageId;
+      document.getElementById('custom-edit-code').value = '';
       document.getElementById('custom-currency').value = 'TWD';
       document.getElementById('custom-hotel-twd-preview').classList.add('hidden');
-      document.getElementById('custom-modal-title').textContent = '新增「' + stage.city + '」自訂飯店 / 公寓';
+      document.getElementById('custom-modal-kicker').textContent = 'Add Custom Stay';
+      document.getElementById('custom-modal-title').textContent = '新增「' + stage.city.split(' ')[0] + '」自訂飯店 / 公寓';
+      document.getElementById('btn-submit-hotel-form').textContent = '新增並選取';
+      document.getElementById('btn-reset-builtin-hotel').classList.add('hidden');
       const modal = document.getElementById('custom-hotel-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+    }
+
+    function openEditHotelModal(stageId, code) {
+      const stage = STAGES.find(s => s.id === stageId);
+      if (!stage) return;
+      const opt = getStageAllOptions(stage).find(o => o.code === code);
+      if (!opt) return;
+
+      document.getElementById('custom-hotel-form').reset();
+      document.getElementById('custom-stage-id').value = stageId;
+      document.getElementById('custom-edit-code').value = code;
+      document.getElementById('custom-name').value = opt.name || '';
+      document.getElementById('custom-tag').value = opt.tag || '';
+      document.getElementById('custom-room').value = opt.roomConfig || '';
+      document.getElementById('custom-transit').value = opt.transitLocation || '';
+      document.getElementById('custom-booking-source').value = opt.bookingSource || '';
+      document.getElementById('custom-map-url').value = opt.mapUrl || '';
+
+      const p = getHotelEffectivePricing(opt);
+      document.getElementById('custom-currency').value = p.currency;
+      document.getElementById('custom-min').value = p.origMin;
+      document.getElementById('custom-max').value = p.origMax === p.origMin ? '' : p.origMax;
+      updateCustomHotelPreview();
+
+      const cloudLink = hotelCloudLinks[code] || {};
+      document.getElementById('custom-hotel-cloud-url').value = cloudLink.url || '';
+      const att = hotelAttachments[code];
+      document.getElementById('custom-hotel-attach-note').value = (att && att.note) ? att.note : (cloudLink.note || '');
+
+      document.getElementById('custom-modal-kicker').textContent = 'Edit Stay Details';
+      document.getElementById('custom-modal-title').textContent = '編輯 [' + code + '] 飯店資訊與訂房來源';
+      document.getElementById('btn-submit-hotel-form').textContent = '儲存修改並同步';
+
+      const resetBtn = document.getElementById('btn-reset-builtin-hotel');
+      if (!opt.isCustom && (hotelInfoEdits[code] || hotelPriceOverrides[code])) {
+        resetBtn.classList.remove('hidden');
+      } else {
+        resetBtn.classList.add('hidden');
+      }
+
+      const modal = document.getElementById('custom-hotel-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function resetBuiltinHotelEdit() {
+      const code = document.getElementById('custom-edit-code').value.trim();
+      if (!code) return;
+      delete hotelInfoEdits[code];
+      delete hotelPriceOverrides[code];
+      saveState('恢復了 [' + code + '] 原始預設資訊');
+      closeCustomHotelModal();
+      renderStages();
+      renderSummaryAndSchedule();
+      showToast('已恢復 [' + code + '] 的原始預設飯店資訊');
     }
 
     function closeCustomHotelModal() {
@@ -2441,6 +2584,7 @@
     async function submitCustomHotel(event) {
       event.preventDefault();
       const stageId = document.getElementById('custom-stage-id').value;
+      const editCode = document.getElementById('custom-edit-code').value.trim();
       const stage = STAGES.find(s => s.id === stageId);
       if (!stage) return;
 
@@ -2448,6 +2592,7 @@
       const tag = document.getElementById('custom-tag').value.trim();
       const roomConfig = document.getElementById('custom-room').value.trim();
       const transitLocation = document.getElementById('custom-transit').value.trim();
+      const bookingSource = document.getElementById('custom-booking-source').value.trim();
       const currency = document.getElementById('custom-currency').value || 'TWD';
       const minVal = parseFloat(document.getElementById('custom-min').value) || 0;
       const maxInput = document.getElementById('custom-max').value.trim();
@@ -2456,6 +2601,69 @@
       const cloudUrl = document.getElementById('custom-hotel-cloud-url').value.trim();
       const attachNote = document.getElementById('custom-hotel-attach-note').value.trim();
       const file = document.getElementById('custom-hotel-file').files[0];
+
+      const oMin = Math.min(minVal, maxVal);
+      const oMax = Math.max(minVal, maxVal);
+
+      if (editCode) {
+        if (cloudUrl) {
+          hotelCloudLinks[editCode] = { url: cloudUrl, note: attachNote };
+        } else {
+          delete hotelCloudLinks[editCode];
+        }
+
+        if (file) {
+          try {
+            hotelAttachments[editCode] = await readFileAsAttachment(file, attachNote);
+          } catch (err) {
+            showToast(err.message);
+            return;
+          }
+        } else if (hotelAttachments[editCode]) {
+          hotelAttachments[editCode].note = attachNote;
+        }
+
+        const customList = customHotelsByStage[stageId] || [];
+        const customIdx = customList.findIndex(o => o.code === editCode);
+        if (customIdx !== -1) {
+          customList[customIdx] = {
+            ...customList[customIdx],
+            name: name,
+            tag: tag,
+            transitLocation: transitLocation,
+            roomConfig: roomConfig,
+            bookingSource: bookingSource,
+            currency: currency,
+            origMin: oMin,
+            origMax: oMax,
+            perNightMin: toTWD(oMin, currency),
+            perNightMax: toTWD(oMax, currency),
+            mapUrl: mapUrl
+          };
+          delete hotelPriceOverrides[editCode];
+        } else {
+          hotelInfoEdits[editCode] = {
+            name: name,
+            tag: tag,
+            transitLocation: transitLocation,
+            roomConfig: roomConfig,
+            bookingSource: bookingSource,
+            mapUrl: mapUrl
+          };
+          hotelPriceOverrides[editCode] = {
+            currency: currency,
+            min: oMin,
+            max: oMax
+          };
+        }
+
+        saveState('編輯了飯店 [' + editCode + '] ' + name);
+        closeCustomHotelModal();
+        renderStages();
+        renderSummaryAndSchedule();
+        showToast('已更新並同步 [' + editCode + '] 飯店資訊');
+        return;
+      }
 
       if (!customHotelsByStage[stageId]) customHotelsByStage[stageId] = [];
       const prefix = stage.dayBadge.split('–')[0];
@@ -2474,14 +2682,13 @@
         }
       }
 
-      const oMin = Math.min(minVal, maxVal);
-      const oMax = Math.max(minVal, maxVal);
       customHotelsByStage[stageId].push({
         code: newCode,
         name: name,
         tag: tag,
         transitLocation: transitLocation,
         roomConfig: roomConfig,
+        bookingSource: bookingSource,
         currency: currency,
         origMin: oMin,
         origMax: oMax,
@@ -2501,17 +2708,50 @@
       showToast('已新增並同步「' + name + '」');
     }
 
-    function deleteCustomHotel(stageId, code) {
-      if (!customHotelsByStage[stageId]) return;
-      customHotelsByStage[stageId] = customHotelsByStage[stageId].filter(o => o.code !== code);
-      if (selectedOptions[stageId] === code) delete selectedOptions[stageId];
+    function deleteHotelOption(stageId, code) {
+      const stage = STAGES.find(s => s.id === stageId);
+      if (!stage) return;
+      const opt = getStageAllOptions(stage).find(o => o.code === code);
+      const label = opt ? ('[' + code + '] ' + opt.name) : ('[' + code + ']');
+
+      if (!window.confirm('確定要刪除「' + label + '」嗎？\n（預設飯店日後可隨時在該站底部點擊「還原已刪除預設飯店」復原）')) {
+        return;
+      }
+
+      if (opt && opt.isCustom) {
+        if (customHotelsByStage[stageId]) {
+          customHotelsByStage[stageId] = customHotelsByStage[stageId].filter(o => o.code !== code);
+        }
+      } else {
+        deletedHotelCodes[code] = true;
+      }
+
+      if (selectedOptions[stageId] === code) {
+        delete selectedOptions[stageId];
+      }
       delete hotelAttachments[code];
       delete hotelCloudLinks[code];
       delete hotelPriceOverrides[code];
-      saveState('刪除了自訂飯店 [' + code + ']');
+      delete hotelInfoEdits[code];
+
+      activePreset = null;
+      saveState('刪除了飯店 ' + label);
+      updatePresetButtonStyles();
       renderStages();
       renderSummaryAndSchedule();
-      showToast('已刪除自訂飯店 [' + code + ']');
+      showToast('已刪除 ' + label);
+    }
+
+    function restoreDeletedHotelsForStage(stageId) {
+      const stage = STAGES.find(s => s.id === stageId);
+      if (!stage) return;
+      stage.options.forEach(o => {
+        delete deletedHotelCodes[o.code];
+      });
+      saveState('還原了「' + stage.city.split(' ')[0] + '」已刪除的預設飯店');
+      renderStages();
+      renderSummaryAndSchedule();
+      showToast('已還原「' + stage.city.split(' ')[0] + '」所有預設飯店選項');
     }
 
     // =========================================================================
@@ -2858,6 +3098,8 @@
         hotelAttachments: hotelAttachments,
         exchangeRates: exchangeRates,
         hotelPriceOverrides: hotelPriceOverrides,
+        hotelInfoEdits: hotelInfoEdits,
+        deletedHotelCodes: deletedHotelCodes,
         checklistState: checklistState
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -2886,6 +3128,8 @@
           if (data.hotelAttachments) hotelAttachments = data.hotelAttachments;
           if (data.exchangeRates) exchangeRates = { ...DEFAULT_EXCHANGE_RATES, ...data.exchangeRates, TWD: 1 };
           if (data.hotelPriceOverrides) hotelPriceOverrides = data.hotelPriceOverrides;
+          if (data.hotelInfoEdits) hotelInfoEdits = data.hotelInfoEdits;
+          if (data.deletedHotelCodes) deletedHotelCodes = data.deletedHotelCodes;
           if (data.checklistState) checklistState = data.checklistState;
           activePreset = null;
           saveState('匯入了 JSON 備份還原資料');
@@ -2988,6 +3232,7 @@
                     ' <a href="' + escapeHtml(mapsUrl) + '" target="_blank" rel="noopener noreferrer" class="text-[11px] text-sky-600 hover:underline font-medium">🗺️地圖</a>' +
                   '</div>' +
                   '<div class="text-[11px] text-stone-500 mt-0.5">' + escapeHtml(opt.transitLocation) + '</div>' +
+                  (opt.bookingSource ? '<div class="text-[11px] text-indigo-800 mt-0.5">🏷️ 訂房來源：' + escapeHtml(opt.bookingSource) + '</div>' : '') +
                 '</td>' +
                 '<td class="py-2.5 px-3 text-xs text-stone-600 whitespace-nowrap">' + escapeHtml(opt.roomConfig) + '</td>' +
                 '<td class="py-2.5 px-3 text-right font-semibold text-slate-900 whitespace-nowrap">' + nightlyText + origSub + '</td>' +
@@ -3049,6 +3294,7 @@
             '• ' + stage.dayBadge + ' ' + stage.city + ' (' + stage.dateRange + ', ' + stage.nights + '晚)：' +
             '[' + opt.code + '] ' + opt.name + '｜' + opt.roomConfig + '｜6人小計 ' + subStr + origInfo +
             '\n  位置：' + opt.transitLocation +
+            (opt.bookingSource ? ('\n  訂房來源：' + opt.bookingSource) : '') +
             '\n  地圖：' + getGoogleMapsUrl(opt, stage.city) +
             (cLink && cLink.url ? ('\n  單據：' + cLink.url) : '')
           );
@@ -3110,7 +3356,7 @@
             '<tr class="border-b border-stone-200">' +
               '<td class="py-2 px-2 font-bold whitespace-nowrap">' + stage.dayBadge + '<br><span class="text-[10px] font-normal text-stone-500">' + escapeHtml(stage.dateRange) + '</span></td>' +
               '<td class="py-2 px-2 font-semibold">' + escapeHtml(stage.city.split(' ')[0]) + ' (' + stage.nights + '晚)</td>' +
-              '<td class="py-2 px-2"><div class="font-bold">[' + escapeHtml(opt.code) + '] ' + escapeHtml(opt.name) + '</div><div class="text-[11px] text-stone-600">' + escapeHtml(opt.transitLocation) + '</div></td>' +
+              '<td class="py-2 px-2"><div class="font-bold">[' + escapeHtml(opt.code) + '] ' + escapeHtml(opt.name) + '</div><div class="text-[11px] text-stone-600">' + escapeHtml(opt.transitLocation) + '</div>' + (opt.bookingSource ? '<div class="text-[10px] text-indigo-800 mt-0.5">訂房來源：' + escapeHtml(opt.bookingSource) + '</div>' : '') + '</td>' +
               '<td class="py-2 px-2 text-xs">' + escapeHtml(opt.roomConfig) + '</td>' +
               '<td class="py-2 px-2 text-right font-semibold whitespace-nowrap">' + subStr + origSub + '</td>' +
             '</tr>';
